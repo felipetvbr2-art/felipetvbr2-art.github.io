@@ -1510,7 +1510,7 @@ $('securityProbeBtn').onclick=async()=>{
   button.disabled=false;
 };
 $('lockBtn').onclick=async()=>{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null}await signOut(auth)};
-$('sidebarLogoutBtn').onclick=async()=>{const button=$('sidebarLogoutBtn');button.disabled=true;button.textContent='Saindo...';try{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}await signOut(auth);}catch(error){button.disabled=false;button.textContent='↪  Sair da conta';await showAppDialog('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.',{title:'Falha ao sair'});}};
+$('sidebarLogoutBtn').onclick=async()=>{const button=$('sidebarLogoutBtn');const confirmed=await showAppDialog('Tem certeza de que deseja sair da sua conta?',{title:'Confirmar saída',confirm:true,okText:'Sim, sair',cancelText:'Cancelar'});if(!confirmed)return;button.disabled=true;button.textContent='Saindo...';try{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}await signOut(auth);}catch(error){button.disabled=false;button.textContent='↪  Sair da conta';await showAppDialog('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.',{title:'Falha ao sair'});}};
 })();
   </script>
 <script>
