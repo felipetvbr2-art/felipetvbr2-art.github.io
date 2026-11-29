@@ -1117,6 +1117,35 @@ let lastLoginLandscape=-1;
  function showAuth(msg=''){const landscapes=['https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=85','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1600&q=85','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85'];let next=Math.floor(Math.random()*landscapes.length);if(landscapes.length>1&&next===lastLoginLandscape)next=(next+1)%landscapes.length;lastLoginLandscape=next;document.body.style.setProperty('--login-landscape','url("'+landscapes[next]+'")');document.body.classList.add('login-screen');$('appLoading').classList.add('hidden');$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('authMsg').textContent=msg; }
 function renderProfile(){if(!currentUser)return;const name=(profileData.nickname||currentUser.displayName||currentUser.email?.split('@')[0]||'Usuário').trim();$('profileNickname').textContent=name;const avatar=$('profileAvatar');const saved=profileData.avatar||'';if(saved.startsWith('data:image/')){avatar.textContent='';avatar.style.backgroundImage='url("'+saved+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';}else{avatar.style.backgroundImage='none';avatar.textContent=saved||((name[0]||'U').toUpperCase());}$('profileBtn').title='Apelido: '+name+' • Toque para abrir seu perfil';}
 
+
+async function testLocalDueNotification(){
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){
+  await showAppDialog('Este navegador não oferece suporte a notificações neste dispositivo.',{title:'Teste indisponível'});return;
+ }
+ if(Notification.permission!=='granted'){
+  if(Notification.permission==='denied'){
+   await showAppDialog('As notificações estão bloqueadas para este site. Libere a permissão nas configurações do Chrome e tente novamente.',{title:'Permissão bloqueada'});return;
+  }
+  await enableDueNotifications();
+  if(Notification.permission!=='granted')return;
+ }
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  await registration.showNotification('Gestão de Clientes — teste', {
+   body:'Tudo certo! Seu celular está exibindo notificações do aplicativo. Os lembretes de vencimento poderão aparecer aqui.',
+   icon:'./icons/app-logo.svg',
+   badge:'./icons/app-logo.svg',
+   tag:'gestao-clientes-test-notification',
+   renotify:true,
+   data:{url:self?.registration?.scope||'./'}
+  });
+  await showAppDialog('Notificação de teste enviada para este dispositivo. Confira também a área de notificações do celular.',{title:'Teste realizado',okText:'Entendi'});
+ }catch(error){
+  console.error('Falha no teste local de notificação:',error);
+  await showAppDialog('Não foi possível exibir a notificação neste dispositivo. '+String(error?.message||error).slice(0,180),{title:'Falha no teste'});
+ }
+}
+
 async function enableDueNotifications(){
  if(!currentUser||!profileRef){await showAppDialog('Entre na sua conta para ativar os lembretes.',{title:'Notificações'});return}
  if(!('Notification' in window)||!('serviceWorker' in navigator)){await showAppDialog('Este navegador não oferece suporte às notificações push necessárias.',{title:'Recurso indisponível'});return}
@@ -1169,6 +1198,7 @@ function openProfileMenu(){
   makeAction('📷','Foto ou avatar','Escolha uma imagem para seu perfil',()=>{closeProfileMenu(backdrop);chooseAvatar()}),
   makeAction('✎','Nome de usuário','Edite como seu nome aparece',()=>{closeProfileMenu(backdrop);chooseNickname()}),
   makeAction('🔔','Ativar notificações de vencimento','Receba alertas um dia antes, às 08:00',()=>{closeProfileMenu(backdrop);enableDueNotifications()}),
+  makeAction('🧪','Testar notificação neste celular','Exibir um aviso imediato neste dispositivo',()=>{closeProfileMenu(backdrop);testLocalDueNotification()}),
   makeAction('🔒','Alterar senha','Receba um link seguro por e-mail',async()=>{
    closeProfileMenu(backdrop);
    if(!currentUser.email){await showAppDialog('Esta conta não possui um e-mail disponível para recuperação de senha.',{title:'E-mail indisponível'});return}
