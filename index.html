@@ -231,6 +231,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .profile-menu-action{min-height:68px;border-radius:17px;background:color-mix(in srgb,var(--bg) 88%,var(--card));}
 .profile-menu-action:hover{border-color:color-mix(in srgb,var(--gold) 65%,var(--line));background:color-mix(in srgb,var(--gold) 7%,var(--bg));}
 .profile-menu-footer{display:grid;gap:10px}
+.history-manager-card{margin-top:18px}.history-manager-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.history-manager-filters label{display:grid;gap:6px;font-size:12px;color:var(--muted);font-weight:700}.history-manager-filters select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.history-manager-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:12px}.history-manager-actions label{display:flex;align-items:center;gap:7px}.history-record-list{display:grid;gap:8px;max-height:360px;overflow:auto;margin:8px 0 14px}.history-record-item{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px}.history-record-item input{width:18px;height:18px;flex:0 0 auto}.history-record-copy{min-width:0;flex:1}.history-record-copy strong,.history-record-copy small{display:block;overflow-wrap:anywhere}.history-record-copy small{color:var(--muted);margin-top:3px;font-size:11px}.history-record-value{font-weight:800;white-space:nowrap;font-size:12px}.history-manager-footnote{font-size:11px;margin-top:10px}@media(max-width:390px){.history-manager-filters{grid-template-columns:1fr}.history-manager-actions{align-items:flex-start;flex-direction:column}}
 .premium-feature-notice{margin-top:16px;padding:18px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--gold) 7%,var(--card));}.premium-feature-notice>strong{display:block;color:var(--gold);font-size:14px}.premium-feature-notice p{color:var(--muted);line-height:1.5;margin:8px 0 14px}.premium-feature-notice .btn{min-height:42px;padding:10px 16px}
 .sidebar-logout-btn{width:100%;margin-top:18px;padding:13px 14px;text-align:left;border:1px solid color-mix(in srgb,#e05252 55%,var(--line));border-radius:13px;background:color-mix(in srgb,#e05252 10%,var(--bg));color:#e05252;font-weight:800;cursor:pointer}.sidebar-logout-btn:active{background:color-mix(in srgb,#e05252 18%,var(--bg))}.sidebar-logout-btn:disabled{opacity:.6;cursor:wait}
 .profile-menu-logout{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid color-mix(in srgb,#e05252 45%,var(--line));border-radius:16px;background:color-mix(in srgb,#e05252 9%,var(--bg));color:var(--ink);text-align:left}
@@ -671,6 +672,17 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
 </div>
 <div class="card finance-section" id="paymentsFinanceSection"><div class="finance-section-head"><div><span class="finance-kicker">ENTRADAS</span><h2>Pagamentos</h2></div><div class="finance-head-actions"><span class="finance-section-icon">↙</span><button type="button" class="finance-collapse-btn" id="togglePaymentsSection" aria-expanded="false" aria-controls="paymentSectionContent"><span>＋</span> Abrir</button></div></div><div id="paymentSectionContent" class="hidden"><p class="muted">Recebimentos registrados nos cadastros e renovações.</p><div id="paymentList"></div></div></div>
 <div class="card finance-section" id="costsFinanceSection"><div class="finance-section-head"><div><span class="finance-kicker">SAÍDAS</span><h2>Despesas e renovações</h2></div><div class="finance-head-actions"><span class="finance-section-icon">↗</span><button type="button" class="finance-collapse-btn" id="toggleCostsSection" aria-expanded="true" aria-controls="costSectionContent"><span>−</span> Fechar</button></div></div><div id="costSectionContent"><p class="muted">Custos registrados na sua conta.</p><div id="costList"></div></div></div>
+</div>
+<div class="card history-manager-card" id="historyManager">
+ <div class="finance-section-head"><div><span class="finance-kicker">ORGANIZAÇÃO</span><h2>Limpar histórico</h2><p class="muted">Escolha os lançamentos que deseja apagar. Clientes e configurações serão mantidos.</p></div></div>
+ <div class="history-manager-filters">
+  <label>Tipo de registro<select id="historyTypeFilter"><option value="all">Todos</option><option value="payments">Pagamentos</option><option value="costs">Custos e despesas</option><option value="renewals">Renovações</option></select></label>
+  <label>Período<select id="historyPeriodFilter"><option value="all">Todo o histórico</option><option value="month">Mês selecionado no Financeiro</option></select></label>
+ </div>
+ <div class="history-manager-actions"><label><input type="checkbox" id="historySelectAll"> Selecionar todos os registros exibidos</label><span id="historySelectedCount" class="muted">0 selecionados</span></div>
+ <div id="historyRecordList" class="history-record-list"><p class="muted">Carregando histórico...</p></div>
+ <button type="button" class="btn danger" id="deleteSelectedHistory" disabled>Excluir selecionados</button>
+ <p class="muted history-manager-footnote">A exclusão é permanente. Renovações aparecem como registros de custo; excluir o lançamento não altera o cadastro do cliente.</p>
 </div>
 </section>
 <section id="tab-backup" class="hidden">
@@ -1243,7 +1255,46 @@ $('bottomNewClient').onclick=()=>{document.querySelector('[data-tab="clientes"]'
 
 $('themeToggle').addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');document.body.classList.toggle('dark',dark);$('themeToggle').textContent=dark?'☀️':'🌙';if(currentUser){try{localStorage.setItem('nathan-theme-'+currentUser.uid,dark?'dark':'light')}catch(e){}}});
 function loadTheme(){let dark=false;try{dark=!!currentUser&&localStorage.getItem('nathan-theme-'+currentUser.uid)==='dark'}catch(e){}document.body.classList.toggle('dark',dark);$('themeToggle').textContent=dark?'☀️':'🌙'}
-function renderAll(){const premium=isPremium();document.querySelectorAll('[data-tab="pagamentos"]').forEach(button=>button.classList.remove('hidden'));$('trendPremiumNotice')?.classList.toggle('hidden',premium);$('trendPremiumContent')?.classList.toggle('hidden',!premium);$('financePremiumNotice')?.classList.toggle('hidden',premium);$('financePremiumContent')?.classList.toggle('hidden',!premium);renderSummary();renderFinancialChart();renderClients();renderPayments();renderCosts();renderPlan()}
+function renderHistoryManager(){
+ const type=$('historyTypeFilter')?.value||'all';
+ const period=$('historyPeriodFilter')?.value||'all';
+ const month=selectedFinanceMonth();
+ const records=[
+  ...db.payments.map(p=>({id:p.id,type:'payments',label:p.clientName||db.clients.find(c=>c.id===p.clientId)?.name||'Cliente excluído',date:p.date||'',amount:p.amount,detail:(p.status==='paid'?'Pago':'Pendente')+(p.method?' · '+p.method:'')})),
+  ...db.costs.map(c=>({id:c.id,type:c.kind==='renewal'?'renewals':'costs',label:c.desc||(c.kind==='renewal'?'Renovação':'Despesa'),date:c.date||'',amount:c.amount,detail:c.kind==='renewal'?'Renovação':'Despesa'+(c.vendor?' · '+c.vendor:'')}))
+ ].filter(r=>(type==='all'||r.type===type)&&(period==='all'||(r.date||'').slice(0,7)===month)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const list=$('historyRecordList');
+ if(!list)return;
+ list.innerHTML=records.length?records.map(r=>'<label class="history-record-item"><input type="checkbox" class="history-record-check" data-type="'+r.type+'" data-id="'+esc(r.id)+'"><span class="history-record-copy"><strong>'+esc(r.label)+'</strong><small>'+dateBR(r.date)+' · '+esc(r.detail)+'</small></span><span class="history-record-value">'+money(r.amount)+'</span></label>').join(''):'<p class="muted">Nenhum registro encontrado para esse filtro.</p>';
+ $('historySelectAll').checked=false;
+ updateHistorySelection();
+}
+function updateHistorySelection(){
+ const checks=[...document.querySelectorAll('.history-record-check')];
+ const selected=checks.filter(c=>c.checked).length;
+ if($('historySelectedCount'))$('historySelectedCount').textContent=selected+' selecionado(s)';
+ if($('deleteSelectedHistory'))$('deleteSelectedHistory').disabled=!selected;
+ if($('historySelectAll'))$('historySelectAll').checked=checks.length>0&&selected===checks.length;
+}
+$('historyTypeFilter')?.addEventListener('change',renderHistoryManager);
+$('historyPeriodFilter')?.addEventListener('change',renderHistoryManager);
+$('historySelectAll')?.addEventListener('change',event=>{document.querySelectorAll('.history-record-check').forEach(c=>c.checked=event.target.checked);updateHistorySelection()});
+$('historyRecordList')?.addEventListener('change',updateHistorySelection);
+$('deleteSelectedHistory')?.addEventListener('click',async()=>{
+ const selected=[...document.querySelectorAll('.history-record-check:checked')].map(c=>({id:c.dataset.id,type:c.dataset.type}));
+ if(!selected.length)return;
+ const payments=selected.filter(x=>x.type==='payments').length;
+ const costs=selected.filter(x=>x.type==='costs'||x.type==='renewals').length;
+ if(!await showAppDialog('Você selecionou '+selected.length+' registro(s): '+payments+' pagamento(s) e '+costs+' custo(s)/renovação(ões). Deseja apagar somente esses lançamentos? Esta ação não pode ser desfeita.',{title:'Confirmar limpeza do histórico',confirm:true,okText:'Excluir selecionados',cancelText:'Cancelar'}))return;
+ const oldPayments=db.payments.slice(),oldCosts=db.costs.slice();
+ const paymentIds=new Set(selected.filter(x=>x.type==='payments').map(x=>x.id));
+ const costIds=new Set(selected.filter(x=>x.type!=='payments').map(x=>x.id));
+ db.payments=db.payments.filter(p=>!paymentIds.has(p.id));
+ db.costs=db.costs.filter(c=>!costIds.has(c.id));
+ try{await persist();renderAll();renderHistoryManager();await showAppDialog('Os registros selecionados foram excluídos. Os clientes e as configurações foram mantidos.',{title:'Histórico atualizado',okText:'Entendi'});}
+ catch(error){db.payments=oldPayments;db.costs=oldCosts;renderAll();renderHistoryManager();await showAppDialog('Não foi possível concluir a exclusão. Seus registros foram restaurados nesta tela. '+String(error?.message||error).slice(0,180),{title:'Falha ao limpar histórico'});}
+});
+function renderAll(){renderHistoryManager();const premium=isPremium();document.querySelectorAll('[data-tab="pagamentos"]').forEach(button=>button.classList.remove('hidden'));$('trendPremiumNotice')?.classList.toggle('hidden',premium);$('trendPremiumContent')?.classList.toggle('hidden',!premium);$('financePremiumNotice')?.classList.toggle('hidden',premium);$('financePremiumContent')?.classList.toggle('hidden',!premium);renderSummary();renderFinancialChart();renderClients();renderPayments();renderCosts();renderPlan()}
 if($('financeMonth'))$('financeMonth').value=today().slice(0,7);
 $('financeMonth')?.addEventListener('change',()=>{renderPayments();renderCosts()});
 $('togglePaymentsSection')?.addEventListener('click',()=>{const content=$('paymentSectionContent');const button=$('togglePaymentsSection');const open=content.classList.contains('hidden');content.classList.toggle('hidden',!open);button.setAttribute('aria-expanded',String(open));button.innerHTML=open?'<span>−</span> Fechar':'<span>＋</span> Abrir'});
