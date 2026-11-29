@@ -231,6 +231,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .profile-menu-action{min-height:68px;border-radius:17px;background:color-mix(in srgb,var(--bg) 88%,var(--card));}
 .profile-menu-action:hover{border-color:color-mix(in srgb,var(--gold) 65%,var(--line));background:color-mix(in srgb,var(--gold) 7%,var(--bg));}
 .profile-menu-footer{display:grid;gap:10px}
+.sidebar-logout-btn{width:100%;margin-top:18px;padding:13px 14px;text-align:left;border:1px solid color-mix(in srgb,#e05252 55%,var(--line));border-radius:13px;background:color-mix(in srgb,#e05252 10%,var(--bg));color:#e05252;font-weight:800;cursor:pointer}.sidebar-logout-btn:active{background:color-mix(in srgb,#e05252 18%,var(--bg))}.sidebar-logout-btn:disabled{opacity:.6;cursor:wait}
 .profile-menu-logout{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid color-mix(in srgb,#e05252 45%,var(--line));border-radius:16px;background:color-mix(in srgb,#e05252 9%,var(--bg));color:var(--ink);text-align:left}
 .profile-menu-logout:active{transform:scale(.985);background:color-mix(in srgb,#e05252 16%,var(--bg))}
 .profile-menu-logout-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e0525220;color:#e05252;font-size:25px;font-weight:800}
@@ -615,7 +616,7 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
 <header><button class="headbtn hamb" id="menuToggle" aria-label="Abrir menu">☰</button><div class="headcopy"><h1>Gestão de Clientes</h1><p id="syncStatus" style="margin-top:5px;color:#16845b">● Conectando...</p></div><button class="headbtn notification-center-btn" id="notificationCenterBtn" type="button" aria-label="Central de notificações" title="Central de notificações">🔔<span id="notificationCount" class="notification-count hidden">0</span></button><button class="headbtn" id="profileBtn" aria-label="Editar apelido" style="display:flex;align-items:center;gap:6px"><span id="profileAvatar" style="width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#d6aa45;color:#172235;font-weight:800">U</span><span id="profileNickname" style="max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">Perfil</span></button><button class="headbtn" id="themeToggle" aria-label="Alternar tema">🌙</button></header>
 <main>
 <div class="layout"><div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div><nav id="tabs" class="tabs" aria-label="Seções">
-<div class="navlabel">Menu principal</div><button class="active" data-tab="resumo">⌂ &nbsp; Início</button><button data-tab="clientes">♙ &nbsp; Clientes</button><button data-tab="pagamentos">▤ &nbsp; Financeiro</button><button data-tab="vencimentos">◷ &nbsp; Vencimentos</button><div class="navlabel">Conta e segurança</div><button data-tab="meuPlano">★ &nbsp; Meu plano</button><button data-tab="minhaPix">▣ &nbsp; Minha chave Pix</button><button data-tab="backup">⛨ &nbsp; Backup e segurança</button>
+<div class="navlabel">Menu principal</div><button class="active" data-tab="resumo">⌂ &nbsp; Início</button><button data-tab="clientes">♙ &nbsp; Clientes</button><button data-tab="pagamentos">▤ &nbsp; Financeiro</button><button data-tab="vencimentos">◷ &nbsp; Vencimentos</button><div class="navlabel">Conta e segurança</div><button data-tab="meuPlano">★ &nbsp; Meu plano</button><button data-tab="minhaPix">▣ &nbsp; Minha chave Pix</button><button data-tab="backup">⛨ &nbsp; Backup e segurança</button><button type="button" id="sidebarLogoutBtn" class="sidebar-logout-btn">↪ &nbsp; Sair da conta</button>
 </nav><div class="content">
 <section id="tab-resumo" class="dashboard-home">
 <div class="dashboard-intro"><span class="dashboard-eyebrow">SEU PAINEL</span><h2>Visão geral</h2><p>Acompanhe o desempenho do seu negócio.</p></div>
@@ -1104,15 +1105,8 @@ function openProfileMenu(){
   })
  );
  const footer=document.createElement('div');footer.className='profile-menu-footer';
- const logoutButton=document.createElement('button');logoutButton.type='button';logoutButton.className='profile-menu-logout';
- const logoutIcon=document.createElement('span');logoutIcon.className='profile-menu-logout-icon';logoutIcon.textContent='↪';
- const logoutCopy=document.createElement('span');logoutCopy.className='profile-menu-logout-copy';
- const logoutTitle=document.createElement('strong');logoutTitle.textContent='Sair da conta';
- const logoutHint=document.createElement('small');logoutHint.textContent='Encerrar sua sessão neste dispositivo';
- logoutCopy.append(logoutTitle,logoutHint);logoutButton.append(logoutIcon,logoutCopy);
- logoutButton.onclick=async()=>{logoutButton.disabled=true;logoutTitle.textContent='Saindo...';try{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}closeProfileMenu(backdrop);await signOut(auth);}catch(error){logoutButton.disabled=false;logoutTitle.textContent='Sair da conta';await showAppDialog('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.',{title:'Falha ao sair'});}};
  const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='profile-menu-done';closeButton.textContent='Voltar ao aplicativo';closeButton.onclick=()=>closeProfileMenu(backdrop);
- footer.append(logoutButton,closeButton);
+ footer.append(closeButton);
  panel.append(head,identity,intro,actions,footer);backdrop.append(panel);
  backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeProfileMenu(backdrop)});
  document.addEventListener('keydown',function escProfile(event){if(event.key==='Escape'&&backdrop.isConnected){closeProfileMenu(backdrop);document.removeEventListener('keydown',escProfile)}});
@@ -1516,6 +1510,7 @@ $('securityProbeBtn').onclick=async()=>{
   button.disabled=false;
 };
 $('lockBtn').onclick=async()=>{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null}await signOut(auth)};
+$('sidebarLogoutBtn').onclick=async()=>{const button=$('sidebarLogoutBtn');button.disabled=true;button.textContent='Saindo...';try{if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null;}await signOut(auth);}catch(error){button.disabled=false;button.textContent='↪  Sair da conta';await showAppDialog('Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente.',{title:'Falha ao sair'});}};
 })();
   </script>
 <script>
