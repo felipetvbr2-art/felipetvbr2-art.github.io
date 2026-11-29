@@ -1,0 +1,22 @@
+{
+  "name": "Gestão de Clientes",
+  "short_name": "Gestão Clientes",
+  "description": "Gestão de clientes, mensalidades e financeiro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "icons/app-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "display_override": [
+    "standalone"
+  ]
+}
