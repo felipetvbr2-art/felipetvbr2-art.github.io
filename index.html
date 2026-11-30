@@ -444,6 +444,40 @@ body.login-screen #auth .auth-forgot{font-size:11px!important;margin-top:7px!imp
 body.login-screen #turnstileWidget{margin:16px auto 2px!important;padding-top:12px!important;border-top:1px solid rgba(255,255,255,.14)!important;min-height:45px!important;height:45px!important;transform:scale(.72)!important;transform-origin:top center!important}
 @media(max-width:380px){body.login-screen #auth{width:66vw!important;padding:15px 13px 12px!important}}
 
+
+/* Cartões de clientes mais estreitos e proporcionais em telas menores */
+@media(max-width:700px){
+  #clientList{padding:0 10px!important;gap:10px!important}
+  .client-modern{
+    width:96%!important;
+    max-width:620px!important;
+    margin:0 auto!important;
+    padding:11px 12px!important;
+    border-radius:15px!important;
+  }
+  .client-modern-head{gap:8px!important;margin-bottom:8px!important}
+  .client-name{font-size:14px!important;line-height:1.2!important;overflow-wrap:anywhere}
+  .client-sub{font-size:10px!important}
+  .client-details{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;
+    margin:7px 0!important;
+  }
+  .client-info-box{min-width:0;padding:8px!important}
+  .client-info-box span{font-size:8px!important}
+  .client-info-box strong{font-size:12px!important;overflow-wrap:anywhere}
+  .client-actions-icons{margin-top:8px!important;padding-top:7px!important}
+  .client-actions-buttons{gap:5px!important}
+  .client-icon-btn{width:32px!important;height:32px!important;min-width:32px!important}
+}
+@media(max-width:380px){
+  #clientList{padding:0 7px!important}
+  .client-modern{width:98%!important;padding:10px!important}
+  .client-actions-label{font-size:10px!important}
+  .client-icon-btn{width:29px!important;height:29px!important;min-width:29px!important}
+}
+
 </style>
 <style>
 
