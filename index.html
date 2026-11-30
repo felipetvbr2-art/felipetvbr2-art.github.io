@@ -685,6 +685,24 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
  .client-list-toolbar{margin-top:7px}
 }
 
+
+/* Ajuste fino da largura dos cartões e controles lado a lado */
+.client-list-countline{margin:8px 0 7px;padding:0 3px}
+.client-controls-row{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 3px 13px}
+.client-due-sort{flex:0 1 47%;min-width:0}
+.client-due-sort select{display:block;width:100%;min-height:38px;padding:0 26px 0 11px;border:1px solid color-mix(in srgb,var(--gold) 34%,var(--line));border-radius:11px;background:var(--card);color:var(--ink);font-size:12px;font-weight:800}
+.client-filter-wrap{position:relative;display:flex;justify-content:flex-end;flex:0 0 auto;margin:0}
+.client-filter-trigger{min-height:38px;padding:0 12px!important;border-radius:11px!important;font-size:12px!important}
+#clientList{padding:0 5px}
+.client-modern{margin-inline:0!important}
+@media(max-width:480px){
+ .client-controls-row{gap:8px;margin-bottom:12px}
+ .client-due-sort{flex-basis:43%}
+ .client-due-sort select{min-height:37px;padding-left:9px;font-size:11px}
+ .client-filter-trigger{min-height:37px;padding:0 10px!important;font-size:11px!important}
+ #clientList{padding:0 4px}
+}
+
 </style>
 </head>
 <body>
@@ -740,7 +758,9 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
 <div class="client-form-actions"><button class="client-save-btn" type="submit">SALVAR</button><button class="client-cancel-btn" type="button" id="clearClient">CANCELAR</button></div>
 </form></div></div>
 <input id="clientSearch" class="search" placeholder="Buscar cliente por nome ou telefone" aria-label="Buscar cliente por nome ou telefone">
-<div class="client-list-toolbar"><span class="client-list-count" id="clientListCount">0 clientes</span><label for="clientDueSort">Ordenar vencimento</label><select id="clientDueSort" aria-label="Ordenar por vencimento"><option value="nearest">Mais próximo</option><option value="farthest">Mais distante</option></select></div>
+<div class="client-list-countline"><span class="client-list-count" id="clientListCount">0 clientes</span></div>
+<div class="client-controls-row">
+<div class="client-due-sort"><select id="clientDueSort" aria-label="Ordenar vencimento"><option value="nearest">Mais próximo</option><option value="farthest">Mais distante</option></select></div>
 <div class="client-filter-wrap">
 <button type="button" class="client-filter-trigger" id="clientFilterToggle">☷ Filtro <span id="clientFilterCurrent">Todos</span> <span>⌄</span></button>
 <div class="client-filter-menu hidden" id="clientFilterMenu" role="group" aria-label="Filtrar clientes">
@@ -748,7 +768,7 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
 <button type="button" class="client-filter" data-client-filter="active">Em dia <span id="filterCountActive">0</span></button>
 <button type="button" class="client-filter" data-client-filter="soon">Pendente <span id="filterCountSoon">0</span></button>
 <button type="button" class="client-filter" data-client-filter="late">Atrasado <span id="filterCountLate">0</span></button>
-</div></div>
+</div></div></div>
 <div id="clientList"></div>
 </section>
 <section id="tab-pagamentos" class="hidden">
