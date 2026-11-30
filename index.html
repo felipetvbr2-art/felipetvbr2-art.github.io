@@ -790,6 +790,47 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
     min-width: 30px !important;
   }
 }
+
+/* Cartões no mesmo retângulo de referência marcado pelo usuário */
+@media (max-width: 700px) {
+  #clientList {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 0 !important;
+  }
+  #clientList > article.client-modern {
+    box-sizing: border-box !important;
+    width: min(76.5vw, 525px) !important;
+    max-width: 525px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1.49 / 1 !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto !important;
+    padding: 13px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+  #clientList > article.client-modern .client-details {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    margin: 7px 0 !important;
+  }
+  #clientList > article.client-modern .client-info-box {
+    min-height: 0 !important;
+    padding: 7px 10px !important;
+  }
+  #clientList > article.client-modern .client-actions-icons {
+    margin-top: auto !important;
+    padding-top: 7px !important;
+    flex: 0 0 auto !important;
+  }
+}
 </style>
 </head>
 <body>
