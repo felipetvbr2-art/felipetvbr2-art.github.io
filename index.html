@@ -737,6 +737,59 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
  #clientList{padding:0 4px}
 }
 
+
+/* Ajuste final: cartões 1:1 no site publicado */
+@media (max-width: 700px) {
+  #clientList {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding: 0 !important;
+  }
+  #clientList > article.client-modern {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    width: min(96%, 620px) !important;
+    max-width: 620px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto !important;
+    padding: 13px !important;
+    overflow: hidden !important;
+  }
+  #clientList > article.client-modern .client-details {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    margin: 8px 0 !important;
+  }
+  #clientList > article.client-modern .client-info-box {
+    padding: 8px 10px !important;
+    min-height: 0 !important;
+  }
+  #clientList > article.client-modern .client-info-box span {
+    font-size: 8px !important;
+    margin-bottom: 3px !important;
+  }
+  #clientList > article.client-modern .client-info-box strong {
+    font-size: 13px !important;
+  }
+  #clientList > article.client-modern .client-actions-icons {
+    margin-top: auto !important;
+    padding-top: 8px !important;
+    flex: 0 0 auto !important;
+  }
+  #clientList > article.client-modern .client-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 30px !important;
+  }
+}
 </style>
 </head>
 <body>
