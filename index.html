@@ -905,6 +905,28 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
     margin:0 !important;
   }
 }
+
+/* Centraliza vertical e horizontalmente o painel de login */
+body.login-screen{
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  padding:16px 0 !important;
+}
+body.login-screen #auth{
+  margin:0 auto !important;
+  flex:0 1 auto !important;
+  max-height:calc(100dvh - 32px) !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
+@media(max-width:480px){
+  body.login-screen{padding:12px 0 !important}
+  body.login-screen #auth{max-height:calc(100dvh - 24px) !important}
+}
 </style>
 </head>
 <body>
