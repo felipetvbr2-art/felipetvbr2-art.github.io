@@ -1,9 +1,10 @@
-const CACHE_NAME = "gestao-clientes-v113";
+const CACHE_NAME = "gestao-clientes-v114";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icons/app-icon.svg"
 ];
 
 importScripts("https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js");
@@ -24,8 +25,8 @@ messaging.onBackgroundMessage((payload) => {
   const title = payload.notification?.title || "Gestão Nathan TV";
   const options = {
     body: payload.notification?.body || "Você tem clientes com vencimento amanhã.",
-    icon: "./icons/app-logo.svg",
-    badge: "./icons/app-logo.svg",
+    icon: "./icons/app-icon.svg",
+    badge: "./icons/app-icon.svg",
     data: { url: self.registration.scope }
   };
   self.registration.showNotification(title, options);
