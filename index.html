@@ -1760,7 +1760,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 let clientFilter='all';
 let clientSortMode='registered';
 function clientDays(c){const due=c.dueDate||today();return Math.ceil((new Date(due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
-function updateClientFilterCounts(){const counts={all:db.clients.length,active:0,late:0,soon:0};db.clients.forEach(c=>{const d=clientDays(c);const p=db.payments.find(x=>x.clientId===c.id);const pending=!!p&&p.status!=='paid'&&(String(p.method||'').toLowerCase().includes('pendente')||String(p.proof||'').toLowerCase().includes('aguardando'));if(pending)counts.soon++;else if(d<0)counts.late++;else counts.active++});$('filterCountAll').textContent=counts.all;$('filterCountActive').textContent=counts.active;$('filterCountLate').textContent=counts.late;$('filterCountSoon').textContent=counts.soon;document.querySelectorAll('[data-client-filter]').forEach(b=>b.classList.toggle('active',b.dataset.clientFilter===clientFilter))}
+function clientPaidThisMonth(c){const month=today().slice(0,7);return db.payments.filter(p=>p.clientId===c.id&&monthKey(p.date)===month).reduce((sum,p)=>sum+Number(p.amount||0),0)}
+function updateClientFilterCounts(){const counts={all:db.clients.length,active:0,late:0,soon:0};db.clients.forEach(c=>{const d=clientDays(c),paid=clientPaidThisMonth(c)>=Number(c.price||0);if(!paid&&d<0)counts.late++;else if(!paid&&d===0)counts.soon++;else counts.active++});$('filterCountAll').textContent=counts.all;$('filterCountActive').textContent=counts.active;$('filterCountLate').textContent=counts.late;$('filterCountSoon').textContent=counts.soon;document.querySelectorAll('[data-client-filter]').forEach(b=>b.classList.toggle('active',b.dataset.clientFilter===clientFilter))}
 $('clientFilterToggle').addEventListener('click',()=>$('clientFilterMenu').classList.toggle('hidden'));document.querySelectorAll('[data-client-filter]').forEach(b=>b.addEventListener('click',()=>{clientFilter=b.dataset.clientFilter;$('clientFilterCurrent').textContent=b.textContent.trim().replace(/[0-9]+$/,'').trim();$('clientFilterMenu').classList.add('hidden');renderClients()}));
 $('clientDueSort')?.addEventListener('click',()=>{
  clientSortMode=clientSortMode==='registered'?'farthest':clientSortMode==='farthest'?'nearest':'registered';
@@ -1774,9 +1775,9 @@ function renderClients(){
  const arr=db.clients.filter(c=>{
   const match=(String(c.name||'')+' '+String(c.phone||'')).toLowerCase().includes(term);
   const days=clientDays(c);
-  const latestPayment=db.payments.find(p=>p.clientId===c.id);
-  const pending=!!latestPayment&&latestPayment.status!=='paid'&&(String(latestPayment.method||'').toLowerCase().includes('pendente')||String(latestPayment.proof||'').toLowerCase().includes('aguardando'));
-  const filterMatch=clientFilter==='all'||(clientFilter==='late'&&days<0&&!pending)||(clientFilter==='soon'&&pending)||(clientFilter==='active'&&days>=0&&!pending);
+  const paid=clientPaidThisMonth(c)>=Number(c.price||0);
+  const overdue=!paid&&days<0,pending=!paid&&days===0;
+  const filterMatch=clientFilter==='all'||(clientFilter==='late'&&overdue)||(clientFilter==='soon'&&pending)||(clientFilter==='active'&&!overdue&&!pending);
   return match&&filterMatch;
  });
  if(clientSortMode!=='registered'){
@@ -1789,7 +1790,8 @@ function renderClients(){
  $('clientList').innerHTML=arr.length?arr.map(c=>{
   const due=c.dueDate||today(),days=clientDays(c),latestPayment=db.payments.find(p=>p.clientId===c.id);
   const paymentPending=!!latestPayment&&latestPayment.status!=='paid'&&(String(latestPayment.method||'').toLowerCase().includes('pendente')||String(latestPayment.proof||'').toLowerCase().includes('aguardando'));
-  const status=paymentPending?'PENDENTE':days<0?'ATRASADO':'EM DIA',cls=paymentPending?'soon':days<0?'late':'on-time';
+  const paid=clientPaidThisMonth(c)>=Number(c.price||0);
+  const status=paid?'EM DIA':days<0?'ATRASADO':days===0?'PENDENTE':'EM DIA',cls=paid||days>0?'on-time':days===0?'soon':'late';
   return `<article class="client-modern ${cls}">
    <div class="client-modern-head"><div class="client-main"><div class="client-name">${esc(c.name)}</div><div class="client-sub">☎ ${esc(c.phone||'Sem telefone')}</div></div><span class="client-status ${cls}">${status}</span></div>
    <div class="client-details"><div class="client-info-box"><span>PRÓXIMO VENCIMENTO</span><strong>◷ ${dateBR(due)}</strong></div><div class="client-info-box client-price-box"><span>MENSALIDADE</span><strong>${money(c.price)}</strong></div></div>
