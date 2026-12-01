@@ -927,6 +927,29 @@ body.login-screen #auth{
   body.login-screen{padding:12px 0 !important}
   body.login-screen #auth{max-height:calc(100dvh - 24px) !important}
 }
+
+/* Botão Expira em: alterna ordens sem abrir menu */
+.client-controls-row .client-due-sort-button{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:5px !important;
+  width:100% !important;
+  min-height:37px !important;
+  padding:0 10px !important;
+  border:1px solid color-mix(in srgb,var(--gold) 34%,var(--line)) !important;
+  border-radius:11px !important;
+  background:var(--card) !important;
+  color:var(--ink) !important;
+  font:800 11px/1.2 inherit !important;
+  cursor:pointer !important;
+  white-space:nowrap !important;
+}
+.client-controls-row .client-due-sort-button span{
+  color:var(--gold) !important;
+  font-size:14px !important;
+  font-weight:900 !important;
+}
 </style>
 </head>
 <body>
@@ -984,7 +1007,7 @@ body.login-screen #auth{
 <input id="clientSearch" class="search" placeholder="Buscar cliente por nome ou telefone" aria-label="Buscar cliente por nome ou telefone">
 <div class="client-list-countline"><span class="client-list-count" id="clientListCount">0 clientes</span></div>
 <div class="client-controls-row">
-<div class="client-due-sort"><select id="clientDueSort" aria-label="Ordenar vencimento"><option value="nearest">Expira em</option><option value="farthest">Mais distante</option></select></div>
+<div class="client-due-sort"><button type="button" id="clientDueSort" class="client-due-sort-button" aria-label="Alternar ordem dos clientes" title="Alternar ordem: cadastro, vencimento mais distante e mais próximo">Expira em <span id="clientDueSortArrow" aria-hidden="true">–</span></button></div>
 <div class="client-filter-wrap">
 <button type="button" class="client-filter-trigger" id="clientFilterToggle">☷ Filtro <span id="clientFilterCurrent">Todos</span> <span>⌄</span></button>
 <div class="client-filter-menu hidden" id="clientFilterMenu" role="group" aria-label="Filtrar clientes">
@@ -1735,10 +1758,16 @@ function dateBR(s){if(!s)return '—';const [y,m,d]=s.split('-');return `${d}/${
 function addMonth(dateStr){const [y,m,d]=dateStr.split('-').map(Number);const nextMonth=m===12?1:m+1;const nextYear=m===12?y+1:y;const last=new Date(nextYear,nextMonth,0).getDate();return `${nextYear}-${String(nextMonth).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let clientFilter='all';
+let clientSortMode='registered';
 function clientDays(c){const due=c.dueDate||today();return Math.ceil((new Date(due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
 function updateClientFilterCounts(){const counts={all:db.clients.length,active:0,late:0,soon:0};db.clients.forEach(c=>{const d=clientDays(c);const p=db.payments.find(x=>x.clientId===c.id);const pending=!!p&&p.status!=='paid'&&(String(p.method||'').toLowerCase().includes('pendente')||String(p.proof||'').toLowerCase().includes('aguardando'));if(pending)counts.soon++;else if(d<0)counts.late++;else counts.active++});$('filterCountAll').textContent=counts.all;$('filterCountActive').textContent=counts.active;$('filterCountLate').textContent=counts.late;$('filterCountSoon').textContent=counts.soon;document.querySelectorAll('[data-client-filter]').forEach(b=>b.classList.toggle('active',b.dataset.clientFilter===clientFilter))}
 $('clientFilterToggle').addEventListener('click',()=>$('clientFilterMenu').classList.toggle('hidden'));document.querySelectorAll('[data-client-filter]').forEach(b=>b.addEventListener('click',()=>{clientFilter=b.dataset.clientFilter;$('clientFilterCurrent').textContent=b.textContent.trim().replace(/[0-9]+$/,'').trim();$('clientFilterMenu').classList.add('hidden');renderClients()}));
-$('clientDueSort')?.addEventListener('change',renderClients);
+$('clientDueSort')?.addEventListener('click',()=>{
+ clientSortMode=clientSortMode==='registered'?'farthest':clientSortMode==='farthest'?'nearest':'registered';
+ const arrow=$('clientDueSortArrow');
+ if(arrow)arrow.textContent=clientSortMode==='farthest'?'↓':clientSortMode==='nearest'?'↑':'–';
+ renderClients();
+});
 function renderClients(){
  const term=$('clientSearch').value.toLowerCase().trim();
  updateClientFilterCounts();
@@ -1750,8 +1779,12 @@ function renderClients(){
   const filterMatch=clientFilter==='all'||(clientFilter==='late'&&days<0&&!pending)||(clientFilter==='soon'&&pending)||(clientFilter==='active'&&days>=0&&!pending);
   return match&&filterMatch;
  });
- const sort=$('clientDueSort')?.value||'nearest';
- arr.sort((a,b)=>{const da=a.dueDate||'9999-12-31',dbb=b.dueDate||'9999-12-31';return sort==='farthest'?dbb.localeCompare(da):da.localeCompare(dbb)});
+ if(clientSortMode!=='registered'){
+  arr.sort((a,b)=>{
+   const da=a.dueDate||'9999-12-31',dbb=b.dueDate||'9999-12-31';
+   return clientSortMode==='farthest'?dbb.localeCompare(da):da.localeCompare(dbb);
+  });
+ }
  const count=$('clientListCount');if(count)count.textContent=arr.length+' '+(arr.length===1?'cliente':'clientes');
  $('clientList').innerHTML=arr.length?arr.map(c=>{
   const due=c.dueDate||today(),days=clientDays(c),latestPayment=db.payments.find(p=>p.clientId===c.id);
