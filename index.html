@@ -831,6 +831,25 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
     flex: 0 0 auto !important;
   }
 }
+
+/* Ajustes solicitados: nome um pouco maior e seletor de vencimento compacto */
+@media(max-width:700px){
+  #clientList .client-name{
+    font-size:16px !important;
+    line-height:1.22 !important;
+  }
+  .client-controls-row .client-due-sort{
+    flex:0 1 36% !important;
+    max-width:250px !important;
+  }
+  .client-controls-row .client-due-sort select{
+    width:100% !important;
+    min-height:36px !important;
+    padding-left:9px !important;
+    padding-right:20px !important;
+    font-size:11px !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -888,7 +907,7 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
 <input id="clientSearch" class="search" placeholder="Buscar cliente por nome ou telefone" aria-label="Buscar cliente por nome ou telefone">
 <div class="client-list-countline"><span class="client-list-count" id="clientListCount">0 clientes</span></div>
 <div class="client-controls-row">
-<div class="client-due-sort"><select id="clientDueSort" aria-label="Ordenar vencimento"><option value="nearest">Mais próximo</option><option value="farthest">Mais distante</option></select></div>
+<div class="client-due-sort"><select id="clientDueSort" aria-label="Ordenar vencimento"><option value="nearest">Expira em</option><option value="farthest">Mais distante</option></select></div>
 <div class="client-filter-wrap">
 <button type="button" class="client-filter-trigger" id="clientFilterToggle">☷ Filtro <span id="clientFilterCurrent">Todos</span> <span>⌄</span></button>
 <div class="client-filter-menu hidden" id="clientFilterMenu" role="group" aria-label="Filtrar clientes">
