@@ -878,6 +878,33 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
     font-size:11px !important;
   }
 }
+
+/* Alinha os controles com a largura do cartão e compacta Expira em */
+@media(max-width:700px){
+  .client-controls-row{
+    width:min(84vw,580px) !important;
+    margin:0 auto 13px !important;
+    box-sizing:border-box !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+  }
+  .client-controls-row .client-due-sort{
+    flex:0 1 205px !important;
+    width:205px !important;
+    max-width:54% !important;
+    min-width:0 !important;
+  }
+  .client-controls-row .client-due-sort select{
+    width:100% !important;
+    min-height:37px !important;
+    padding:0 24px 0 10px !important;
+    font-size:11px !important;
+  }
+  .client-controls-row .client-filter-wrap{
+    flex:0 0 auto !important;
+    margin:0 !important;
+  }
+}
 </style>
 </head>
 <body>
