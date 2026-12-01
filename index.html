@@ -850,6 +850,34 @@ header .notification-center-btn{position:relative;min-width:42px;justify-content
     font-size:11px !important;
   }
 }
+
+/* Cartão de cliente sem círculo de inicial; nome em destaque */
+@media(max-width:700px){
+  #clientList .client-modern-head{
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+  }
+  #clientList .client-avatar{display:none !important}
+  #clientList .client-main{
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    padding-left:3px !important;
+  }
+  #clientList .client-name{
+    display:block !important;
+    font-size:18px !important;
+    line-height:1.2 !important;
+    font-weight:900 !important;
+    letter-spacing:.1px !important;
+    color:var(--ink) !important;
+    overflow-wrap:anywhere !important;
+  }
+  #clientList .client-sub{
+    margin-top:4px !important;
+    font-size:11px !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1681,7 +1709,7 @@ function renderClients(){
   const paymentPending=!!latestPayment&&latestPayment.status!=='paid'&&(String(latestPayment.method||'').toLowerCase().includes('pendente')||String(latestPayment.proof||'').toLowerCase().includes('aguardando'));
   const status=paymentPending?'PENDENTE':days<0?'ATRASADO':'EM DIA',cls=paymentPending?'soon':days<0?'late':'on-time';
   return `<article class="client-modern ${cls}">
-   <div class="client-modern-head"><div class="client-avatar">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</div><div class="client-main"><div class="client-name">${esc(c.name)}</div><div class="client-sub">☎ ${esc(c.phone||'Sem telefone')}</div></div><span class="client-status ${cls}">${status}</span></div>
+   <div class="client-modern-head"><div class="client-main"><div class="client-name">${esc(c.name)}</div><div class="client-sub">☎ ${esc(c.phone||'Sem telefone')}</div></div><span class="client-status ${cls}">${status}</span></div>
    <div class="client-details"><div class="client-info-box"><span>PRÓXIMO VENCIMENTO</span><strong>◷ ${dateBR(due)}</strong></div><div class="client-info-box client-price-box"><span>MENSALIDADE</span><strong>${money(c.price)}</strong></div></div>
    ${c.notes?`<div class="client-notes">${esc(c.notes)}</div>`:''}
    <div class="client-actions-icons"><span class="client-actions-label">Ações</span><div class="client-actions-buttons">
