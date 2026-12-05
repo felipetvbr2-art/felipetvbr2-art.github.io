@@ -1020,6 +1020,33 @@ body.login-screen #auth{width:min(84vw,620px)!important;max-width:620px!importan
 body.login-screen{min-height:100dvh!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:16px 0!important}
 body.login-screen #auth{width:min(92vw,660px)!important;max-width:660px!important;box-sizing:border-box!important;margin:0 auto!important;flex:0 1 auto!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;padding:19px 18px 16px!important}
 @media(max-width:480px){body.login-screen{padding:12px 0!important}body.login-screen #auth{width:92vw!important;max-width:660px!important;max-height:calc(100dvh - 24px)!important;padding:17px 15px 14px!important}}
+
+/* Meu perfil: aproximar do modelo preto e dourado de referência */
+.profile-menu-backdrop{padding:16px!important;background:rgba(3,5,10,.82)!important;backdrop-filter:blur(12px)!important}
+.profile-menu-panel{width:min(88vw,440px)!important;max-width:440px!important;max-height:88dvh!important;overflow-y:auto!important;padding:20px!important;border-radius:25px!important;background:linear-gradient(145deg,#171715 0%,#090909 78%)!important;color:#f7f7f7!important;border:1px solid #d6aa4577!important;box-shadow:0 0 0 1px #d6aa4520,0 0 24px #d6aa452b,0 22px 70px #000b!important}
+.profile-menu-heading h2{font-size:23px!important;color:#fff!important}
+.profile-menu-subtitle{display:block;margin-top:4px;color:#d0d0d0;font-size:12px;font-weight:500}
+.profile-menu-close{background:#080808!important;color:#fff!important;border:1px solid #d6aa4566!important}
+.profile-menu-identity{gap:14px!important;margin:16px 0 12px!important;padding:14px!important;border:1px solid #d6aa4577!important;border-radius:19px!important;background:linear-gradient(130deg,#17140d,#080808 72%,#241a08)!important;box-shadow:inset 0 0 22px #d6aa4510!important}
+.profile-menu-avatar{width:70px!important;height:70px!important;flex-basis:70px!important;border:3px solid #e5b93f!important;box-shadow:0 0 0 4px #d6aa4520,0 0 20px #d6aa4566!important}
+.profile-menu-identity-text strong{font-size:17px!important;color:#fff!important}
+.profile-menu-identity-text span{font-size:12px!important;color:#c5c5c5!important}
+.profile-menu-admin{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;margin-top:4px!important;padding:5px 11px!important;border-radius:999px!important;background:linear-gradient(90deg,#f5c843,#d89b12)!important;color:#171108!important;font-size:11px!important;font-weight:900!important}
+.profile-menu-intro{color:#c8c8c8!important;font-size:12px!important;margin:0 0 13px!important}
+.profile-menu-actions{gap:8px!important}
+.profile-menu-action{min-height:62px!important;padding:10px 11px!important;gap:11px!important;border:1px solid #d6aa454d!important;border-radius:16px!important;background:linear-gradient(110deg,#101010,#080808)!important;color:#fff!important}
+.profile-menu-action:active{border-color:#e8bd43!important;background:#18140b!important}
+.profile-menu-action-icon{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:13px!important;background:linear-gradient(145deg,#382b0d,#17130a)!important;color:#ffcf32!important;font-size:21px!important}
+.profile-menu-action-copy strong{font-size:13px!important;color:#fff!important}
+.profile-menu-action-copy small{font-size:10px!important;color:#bcbcbc!important}
+.profile-menu-arrow{color:#e8bd43!important;font-size:25px!important}
+.profile-menu-switch{position:relative;flex:0 0 42px;width:42px;height:24px;border-radius:999px;background:#393939;border:1px solid #666;transition:background .18s}
+.profile-menu-switch:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
+.profile-menu-switch.is-on{background:#e6b62d;border-color:#e6b62d}
+.profile-menu-switch.is-on:after{transform:translateX(18px)}
+.profile-menu-footer{margin-top:14px!important;padding-top:13px!important;border-color:#ffffff20!important}
+.profile-menu-done{padding:13px!important;border:0!important;border-radius:14px!important;background:linear-gradient(90deg,#f1c34a,#d8a638)!important;color:#171108!important;font-size:14px!important;font-weight:900!important;box-shadow:0 5px 16px #d6aa4522!important}
+@media(max-width:420px){.profile-menu-panel{width:min(90vw,440px)!important;padding:17px!important}.profile-menu-identity{padding:12px!important}.profile-menu-avatar{width:62px!important;height:62px!important;flex-basis:62px!important}.profile-menu-action{min-height:58px!important}}
 </style>
 </head>
 <body>
@@ -1545,7 +1572,8 @@ function openProfileMenu(){
  const heading=document.createElement('div');heading.className='profile-menu-heading';
  const eyebrow=document.createElement('span');eyebrow.className='profile-menu-eyebrow';eyebrow.textContent='SUA CONTA';
  const title=document.createElement('h2');title.id='profileMenuTitle';title.textContent='Meu perfil';
- heading.append(eyebrow,title);
+ const subtitle=document.createElement('small');subtitle.className='profile-menu-subtitle';subtitle.textContent='Gerencie suas informações da conta';
+ heading.append(eyebrow,title,subtitle);
  const close=document.createElement('button');close.type='button';close.className='profile-menu-close';close.textContent='×';close.setAttribute('aria-label','Fechar perfil');close.onclick=()=>closeProfileMenu(backdrop);
  head.append(heading,close);
  const identity=document.createElement('div');identity.className='profile-menu-identity';
@@ -1555,7 +1583,9 @@ function openProfileMenu(){
  const identityText=document.createElement('div');identityText.className='profile-menu-identity-text';
  const userName=document.createElement('strong');userName.textContent=name;
  const email=document.createElement('span');email.textContent=currentUser.email||'E-mail não disponível';
- identityText.append(userName,email);identity.append(avatar,identityText);
+ identityText.append(userName,email);
+ if(currentUser.uid==='7yWKtydeTmPf13mmIeP5XOsSp372'){const admin=document.createElement('span');admin.className='profile-menu-admin';admin.textContent='♛  Administrador';identityText.append(admin)}
+ identity.append(avatar,identityText);
  const intro=document.createElement('p');intro.className='profile-menu-intro';intro.textContent='Atualize suas informações e mantenha sua conta protegida.';
  const actions=document.createElement('div');actions.className='profile-menu-actions';
  const makeAction=(symbol,label,detail,handler)=>{
@@ -1564,8 +1594,10 @@ function openProfileMenu(){
   const copy=document.createElement('span');copy.className='profile-menu-action-copy';
   const strong=document.createElement('strong');strong.textContent=label;
   const small=document.createElement('small');small.textContent=detail;copy.append(strong,small);
-  const arrow=document.createElement('span');arrow.className='profile-menu-arrow';arrow.textContent='›';
-  button.append(icon,copy,arrow);button.onclick=handler;return button;
+  if(label==='Ativar notificações de vencimento'){
+   const toggle=document.createElement('span');toggle.className='profile-menu-switch'+(profileData.notificationsEnabled?' is-on':'');toggle.setAttribute('aria-hidden','true');button.append(icon,copy,toggle);
+  }else{const arrow=document.createElement('span');arrow.className='profile-menu-arrow';arrow.textContent='›';button.append(icon,copy,arrow)}
+  button.onclick=handler;return button;
  };
  actions.append(
   makeAction('📷','Foto ou avatar','Escolha uma imagem para seu perfil',()=>{closeProfileMenu(backdrop);chooseAvatar()}),
