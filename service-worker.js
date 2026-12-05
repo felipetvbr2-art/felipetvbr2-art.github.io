@@ -1,4 +1,4 @@
-const CACHE_NAME = "gestao-clientes-v120";
+const CACHE_NAME = "gestao-clientes-v121";
 
 const FILES_TO_CACHE = [
   "./",
