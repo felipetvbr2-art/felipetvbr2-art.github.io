@@ -984,6 +984,10 @@ body.login-screen #auth{
     flex:0 0 auto!important;
   }
 }
+
+/* Login: painel mais largo nas laterais, conforme referência aprovada */
+body.login-screen #auth{width:min(84vw,620px)!important;max-width:620px!important}
+@media(max-width:380px){body.login-screen #auth{width:84vw!important;max-width:620px!important}}
 </style>
 </head>
 <body>
