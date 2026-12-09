@@ -1529,24 +1529,22 @@ async function testLocalDueNotification(){
  if(!('Notification' in window)||!('serviceWorker' in navigator)){
   await showAppDialog('Este navegador não oferece suporte a notificações neste dispositivo.',{title:'Teste indisponível'});return;
  }
- if(Notification.permission!=='granted'){
-  if(Notification.permission==='denied'){
-   await showAppDialog('As notificações estão bloqueadas para este site. Libere a permissão nas configurações do Chrome e tente novamente.',{title:'Permissão bloqueada'});return;
-  }
-  await enableDueNotifications();
-  if(Notification.permission!=='granted')return;
- }
  try{
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted'){
+   await showAppDialog(permission==='denied'?'As notificações estão bloqueadas para este site. Abra as configurações do Android ou do Chrome e permita notificações para o aplicativo.':'A permissão para notificações não foi concedida.',{title:'Permissão necessária'});return;
+  }
   const registration=await navigator.serviceWorker.ready;
   await registration.showNotification('Gestão de Clientes — teste', {
-   body:'Tudo certo! Seu celular está exibindo notificações do aplicativo. Os lembretes de vencimento poderão aparecer aqui.',
+   body:'Teste concluído! Seu celular está recebendo notificações do aplicativo.',
    icon:'./icons/app-logo.svg',
    badge:'./icons/app-logo.svg',
    tag:'gestao-clientes-test-notification',
    renotify:true,
-   data:{url:self?.registration?.scope||'./'}
+   data:{url:registration.scope}
   });
-  await showAppDialog('Notificação de teste enviada para este dispositivo. Confira também a área de notificações do celular.',{title:'Teste realizado',okText:'Entendi'});
+  await showAppDialog('Aviso enviado! Confira a barra de notificações do Android. Este teste não depende da gravação do token no Firebase.',{title:'Notificação de teste',okText:'Entendi'});
  }catch(error){
   console.error('Falha no teste local de notificação:',error);
   await showAppDialog('Não foi possível exibir a notificação neste dispositivo. '+String(error?.message||error).slice(0,180),{title:'Falha no teste'});
