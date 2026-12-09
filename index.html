@@ -1594,6 +1594,7 @@ async function enableDueNotifications(){
   const token=await getToken(messaging,{vapidKey:WEB_PUSH_VAPID_KEY,serviceWorkerRegistration:registration});
   if(!token)throw new Error('O Firebase não retornou um token para este dispositivo.');
   await setDoc(profileRef,{fcmToken:token,notificationsEnabled:true,fcmTokenUpdatedAt:serverTimestamp()},{merge:true});
+  profileData={...profileData,notificationsEnabled:true};
   if(!foregroundMessagingListener){onMessage(messaging,payload=>{const title=payload.notification?.title||'Gestão Nathan TV';const body=payload.notification?.body||'Você tem clientes com vencimento amanhã.';showAppDialog(body,{title,okText:'Entendi'}).catch(()=>{});});foregroundMessagingListener=true;}
   await showAppDialog('Notificações ativadas neste dispositivo. Você receberá um aviso às 08:00 do dia anterior ao vencimento, quando houver clientes vencendo.',{title:'Lembretes ativados',okText:'Ótimo!'});
  }catch(error){console.error('Falha ao ativar notificações:',error);await showAppDialog('Não foi possível ativar as notificações. '+String(error?.message||error).slice(0,220),{title:'Falha na ativação'});}
@@ -1692,7 +1693,7 @@ function openProfileMenu(){
 }
 
 async function saveProfileData(changes){if(!currentUser||!profileRef)throw new Error('Perfil não carregado');const previous={...profileData};const next={...profileData,...changes};try{await setDoc(profileRef,{nickname:next.nickname||'Usuário',avatar:next.avatar||'',pixKey:next.pixKey||'',pixKeyType:next.pixKeyType||''},{merge:true});profileData=next;renderProfile();}catch(error){profileData=previous;throw error;}}
-async function loadProfileData(){profileRef=doc(store,'usuarios',currentUser.uid,'perfil','principal');const snap=await getDoc(profileRef);if(snap.exists()){const data=snap.data();profileData={nickname:typeof data.nickname==='string'?data.nickname:'',avatar:typeof data.avatar==='string'?data.avatar:'',pixKey:typeof data.pixKey==='string'?data.pixKey:'',pixKeyType:typeof data.pixKeyType==='string'?data.pixKeyType:''};}else{profileData={nickname:(currentUser.displayName||currentUser.email?.split('@')[0]||'Usuário').trim(),avatar:localStorage.getItem('avatar_'+currentUser.uid)||'',pixKey:'',pixKeyType:''};await setDoc(profileRef,profileData);}renderProfile();renderPixKeySettings();}
+async function loadProfileData(){profileRef=doc(store,'usuarios',currentUser.uid,'perfil','principal');const snap=await getDoc(profileRef);if(snap.exists()){const data=snap.data();profileData={nickname:typeof data.nickname==='string'?data.nickname:'',avatar:typeof data.avatar==='string'?data.avatar:'',pixKey:typeof data.pixKey==='string'?data.pixKey:'',pixKeyType:typeof data.pixKeyType==='string'?data.pixKeyType:'',notificationsEnabled:data.notificationsEnabled===true};}else{profileData={nickname:(currentUser.displayName||currentUser.email?.split('@')[0]||'Usuário').trim(),avatar:localStorage.getItem('avatar_'+currentUser.uid)||'',pixKey:'',pixKeyType:'',notificationsEnabled:false};await setDoc(profileRef,profileData);}renderProfile();renderPixKeySettings();}
 async function chooseAvatar(){
  if(!currentUser)return;
  const choices=['👤','😀','😎','🦁','🐯','🐼','🐸','🦊','🐻','🐵','⚽','🚀'];
