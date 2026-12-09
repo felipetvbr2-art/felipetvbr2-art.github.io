@@ -1194,7 +1194,7 @@ body.login-screen #auth{width:min(92vw,660px)!important;max-width:660px!importan
 #clientFormPanel .client-form-card .whatsapp-input>svg{left:15px!important;width:25px!important;height:25px!important;stroke:#f5c323!important;fill:none!important;stroke-width:1.9!important}
 #clientFormPanel .client-form-card .whatsapp-input input{padding-left:57px!important}
 @media(max-width:700px){
- #clientFormPanel .client-form-card{zoom:.80!important}
+ #clientFormPanel .client-form-card{zoom:1!important}
  #clientFormPanel .client-form-card:before{margin-bottom:13px!important}
  #clientFormPanel .client-form-card .itemtop{padding-bottom:10px!important}
  #clientFormPanel .client-form-section{padding:9px 11px 11px!important;margin-bottom:11px!important}
@@ -1204,6 +1204,33 @@ body.login-screen #auth{width:min(92vw,660px)!important;max-width:660px!importan
  #clientFormPanel .client-form-card .client-form-optional>summary{min-height:48px!important}
  #clientFormPanel .client-form-summary{padding:10px 8px!important;margin:11px 0 12px!important}
  #clientFormPanel .client-form-actions button{min-height:54px!important}
+}
+
+/* Modal de cadastro: largura e altura reduzidas na mesma proporção */
+#clientFormPanel.client-form-overlay{
+ position:fixed!important;z-index:9999!important;
+ left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ width:100vw!important;max-width:560px!important;height:auto!important;
+ max-height:100dvh!important;margin:0!important;padding:0!important;
+ display:block!important;overflow:visible!important;
+ transform:translate(-50%,-50%) scale(.86)!important;
+ transform-origin:center center!important;
+ background:#050505!important;border:1px solid #c99a25!important;
+ border-radius:30px!important;
+ box-shadow:0 0 0 100vmax rgba(0,0,0,.90),0 0 35px #d6aa4520!important;
+}
+#clientFormPanel .client-form-card{
+ width:100%!important;max-width:none!important;max-height:100dvh!important;
+ box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:14px 18px 18px!important;background:#050505!important;
+ border:0!important;border-radius:inherit!important;box-shadow:none!important;
+}
+@media(max-width:700px){
+ #clientFormPanel.client-form-overlay{width:100vw!important;max-width:560px!important;transform:translate(-50%,-50%) scale(.86)!important}
+ #clientFormPanel .client-form-card{max-height:100dvh!important;padding:13px 17px 16px!important}
+}
+@media(min-width:701px){
+ #clientFormPanel.client-form-overlay{width:min(92vw,560px)!important;transform:translate(-50%,-50%) scale(.92)!important}
 }
 </style>
 </head>
