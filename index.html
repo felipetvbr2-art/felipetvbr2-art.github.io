@@ -478,6 +478,17 @@ body.login-screen #turnstileWidget{margin:16px auto 2px!important;padding-top:12
   .client-icon-btn{width:29px!important;height:29px!important;min-width:29px!important}
 }
 
+/* Cabeçalho compacto: ícones de alertas, contato e tema */
+.app-header{gap:10px;padding:10px 16px;min-height:62px}
+.header-sync-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:7px;min-width:0}
+.app-header .headbtn{width:39px;height:39px;min-width:39px;padding:5px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:18px}
+.app-header .notification-center-btn{font-size:16px;min-width:35px;width:35px;height:35px;border:0;background:transparent}
+.app-header .notification-count{top:-3px;right:-4px;min-width:16px;height:16px;font-size:9px;border-width:1px}
+.app-header #profileBtn{width:auto;min-width:39px;padding:4px 7px}
+.app-header #profileNickname{display:none}
+.header-contact-btn{color:var(--gold)!important}
+@media(max-width:420px){.app-header{gap:6px;padding:9px 9px}.header-actions{gap:4px}.app-header .headbtn{width:36px;height:36px;min-width:36px}.app-header .notification-center-btn{width:32px;height:32px;min-width:32px}.app-header #profileBtn{width:36px;min-width:36px;padding:4px}.app-header #profileAvatar{width:27px!important;height:27px!important;flex:0 0 27px}}
 </style>
 <style>
 
@@ -1090,7 +1101,7 @@ body.login-screen #auth{width:min(92vw,660px)!important;max-width:660px!importan
 <div id="authMsg" class="muted" style="margin-top:12px" role="status"></div>
 </section>
 <div id="app" class="hidden">
-<header><button class="headbtn hamb" id="menuToggle" aria-label="Abrir menu">☰</button><div class="headcopy"><h1>Gestão de Clientes</h1><p id="syncStatus" style="margin-top:5px;color:#16845b">● Conectando...</p></div><button class="headbtn notification-center-btn" id="notificationCenterBtn" type="button" aria-label="Central de notificações" title="Central de notificações">🔔<span id="notificationCount" class="notification-count hidden">0</span></button><button class="headbtn" id="profileBtn" aria-label="Editar apelido" style="display:flex;align-items:center;gap:6px"><span id="profileAvatar" style="width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#d6aa45;color:#172235;font-weight:800">U</span><span id="profileNickname" style="max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">Perfil</span></button><button class="headbtn" id="themeToggle" aria-label="Alternar tema">🌙</button></header>
+<header class="app-header"><button class="headbtn hamb" id="menuToggle" aria-label="Abrir menu">☰</button><span id="syncStatus" class="header-sync-status">● Conectando...</span><div class="header-actions"><button class="headbtn notification-center-btn" id="notificationCenterBtn" type="button" aria-label="Clientes atrasados ou pendentes" title="Clientes atrasados ou pendentes">🔔<span id="notificationCount" class="notification-count hidden">0</span></button><button class="headbtn header-contact-btn" id="headerContactBtn" type="button" aria-label="Fale conosco" title="Fale conosco">✉</button><button class="headbtn header-theme-btn" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">🌙</button><button class="headbtn" id="profileBtn" aria-label="Editar apelido" style="display:flex;align-items:center;gap:6px"><span id="profileAvatar" style="width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#d6aa45;color:#172235;font-weight:800">U</span><span id="profileNickname" style="max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">Perfil</span></button></div></header>
 <main>
 <div class="layout"><div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div><nav id="tabs" class="tabs" aria-label="Seções">
 <div class="navlabel">Menu principal</div><button class="active" data-tab="resumo">⌂ &nbsp; Início</button><button data-tab="clientes">♙ &nbsp; Clientes</button><button data-tab="pagamentos">▤ &nbsp; Financeiro</button><button data-tab="vencimentos">◷ &nbsp; Vencimentos</button><div class="navlabel">Conta e segurança</div><button data-tab="meuPlano">★ &nbsp; Meu plano</button><button data-tab="minhaPix">▣ &nbsp; Minha chave Pix</button><button data-tab="backup">⛨ &nbsp; Backup e segurança</button><button type="button" id="sidebarLogoutBtn" class="sidebar-logout-btn">↪ &nbsp; Sair da conta</button>
@@ -1891,9 +1902,9 @@ function getDueNotificationGroups(){
 }
 function renderNotificationBell(){
  const badge=$('notificationCount');if(!badge)return;
- const groups=getDueNotificationGroups(),count=groups.overdue.length+groups.today.length+groups.tomorrow.length;
+ const groups=getDueNotificationGroups(),month=today().slice(0,7),paid={};db.payments.filter(p=>monthKey(p.date)===month).forEach(p=>paid[p.clientId]=(paid[p.clientId]||0)+Number(p.amount||0));const isUnpaid=client=>(paid[client.id]||0)<Number(client.price||0);const count=groups.overdue.length+groups.today.filter(isUnpaid).length+groups.tomorrow.filter(isUnpaid).length;
  badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0);
- $('notificationCenterBtn')?.setAttribute('aria-label',count?'Central de notificações, '+count+' avisos pendentes':'Central de notificações, nenhum aviso pendente');
+ $('notificationCenterBtn')?.setAttribute('aria-label',count?'Clientes atrasados ou pendentes: '+count:'Nenhum cliente atrasado ou pendente');
 }
 function openNotificationCenter(){
  const groups=getDueNotificationGroups(),total=groups.overdue.length+groups.today.length+groups.tomorrow.length;
@@ -1912,6 +1923,7 @@ const list=(title,items,kind,label)=>items.length?'<section class="notification-
  panel.querySelector('.notification-center-close').focus();
 }
 $('notificationCenterBtn')?.addEventListener('click',openNotificationCenter);
+$('headerContactBtn')?.addEventListener('click',openContactForm);
 function dateBR(s){if(!s)return '—';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`}
 function addMonth(dateStr){const [y,m,d]=dateStr.split('-').map(Number);const nextMonth=m===12?1:m+1;const nextYear=m===12?y+1:y;const last=new Date(nextYear,nextMonth,0).getDate();return `${nextYear}-${String(nextMonth).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
