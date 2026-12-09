@@ -1054,6 +1054,21 @@ body.login-screen #auth{width:min(92vw,660px)!important;max-width:660px!importan
 .profile-menu-admin{color:#171108!important;-webkit-text-fill-color:#171108!important;background:linear-gradient(100deg,#f7cf4b,#e5aa19)!important;gap:6px!important;font-family:Arial,sans-serif!important;font-weight:900!important}
 .profile-menu-admin span{color:#171108!important;-webkit-text-fill-color:#171108!important;font-weight:900!important}
 .profile-menu-admin svg{width:15px;height:15px;display:block;fill:#171108;stroke:#171108;stroke-width:1.4;flex:0 0 15px}
+
+.contact-dialog{position:relative;width:min(92vw,440px);max-height:88vh;overflow:auto;padding:24px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0007}
+.contact-dialog h2{margin:0 34px 7px 0;font-size:22px}
+.contact-dialog>p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.5}
+.app-dialog-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-size:23px}
+.contact-form{display:grid;gap:13px}
+.contact-form label{display:grid;gap:7px;font-size:12px;font-weight:800;color:var(--ink)}
+.contact-form select,.contact-form textarea,.contact-form input{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.contact-form textarea{resize:vertical;min-height:115px;line-height:1.45}
+.contact-form small{font-size:10px;line-height:1.5;color:var(--muted)}
+.contact-form-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:9px;margin-top:3px}
+.contact-form-actions button{min-height:44px;padding:10px;border-radius:12px;font-size:12px;font-weight:850}
+.contact-form-actions .secondary{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.contact-form-actions .primary{border:1px solid var(--gold);background:var(--gold);color:#17130a}
+
 </style>
 </head>
 <body>
@@ -1568,6 +1583,32 @@ async function enableDueNotifications(){
   await showAppDialog('Notificações ativadas neste dispositivo. Você receberá um aviso às 08:00 do dia anterior ao vencimento, quando houver clientes vencendo.',{title:'Lembretes ativados',okText:'Ótimo!'});
  }catch(error){console.error('Falha ao ativar notificações:',error);await showAppDialog('Não foi possível ativar as notificações. '+String(error?.message||error).slice(0,220),{title:'Falha na ativação'});}
 }
+
+function openContactForm(){
+ const overlay=document.createElement('div');overlay.className='app-dialog-backdrop show';
+ const box=document.createElement('section');box.className='app-dialog contact-dialog';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const heading=document.createElement('h2');heading.textContent='Fale conosco';
+ const intro=document.createElement('p');intro.textContent='Conte o que aconteceu ou compartilhe sua ideia. Sua mensagem será preparada para envio por e-mail.';
+ const form=document.createElement('form');form.className='contact-form';
+ const typeLabel=document.createElement('label');typeLabel.textContent='Como podemos ajudar?';
+ const type=document.createElement('select');type.required=true;
+ [['problem','Relatar problema técnico'],['suggestion','Fazer uma sugestão']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;type.append(o)});
+ typeLabel.append(type);
+ const messageLabel=document.createElement('label');messageLabel.textContent='Descreva sua mensagem';
+ const message=document.createElement('textarea');message.required=true;message.rows=5;message.maxLength=3000;message.placeholder='Explique com detalhes...';
+ messageLabel.append(message);
+ const emailLabel=document.createElement('label');emailLabel.textContent='Seu e-mail para retorno (opcional)';
+ const reply=document.createElement('input');reply.type='email';reply.maxLength=160;reply.placeholder=currentUser?.email||'seu@email.com';emailLabel.append(reply);
+ const note=document.createElement('small');note.textContent='Ao tocar em Enviar, seu aplicativo de e-mail será aberto com a mensagem pronta. Você ainda precisará confirmar o envio.';
+ const buttons=document.createElement('div');buttons.className='contact-form-actions';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancelar';cancel.onclick=()=>overlay.remove();
+ const send=document.createElement('button');send.type='submit';send.className='primary';send.textContent='Continuar para enviar';
+ form.append(typeLabel,messageLabel,emailLabel,note,buttons);buttons.append(cancel,send);
+ form.onsubmit=e=>{e.preventDefault();const body=['Tipo: '+(type.value==='problem'?'Problema técnico':'Sugestão'),'Usuário: '+(profileData.nickname||currentUser?.displayName||'Usuário'),'Conta: '+(currentUser?.email||'não informado'),'E-mail para retorno: '+(reply.value.trim()||'não informado'),'','Mensagem:',message.value.trim()].join('\n');const subject=type.value==='problem'?'Suporte - Problema técnico':'Sugestão - Gestão de Clientes';window.location.href='mailto:felipetvbr2@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);overlay.remove();};
+ const close=document.createElement('button');close.type='button';close.className='app-dialog-close';close.textContent='×';close.setAttribute('aria-label','Fechar');close.onclick=()=>overlay.remove();
+ box.append(close,heading,intro,form);overlay.append(box);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);message.focus();
+}
+
 function closeProfileMenu(backdrop){if(backdrop?.isConnected)backdrop.remove()}
 function openProfileMenu(){
  if(!currentUser)return;
@@ -1617,6 +1658,7 @@ function openProfileMenu(){
   makeAction('✎','Nome de usuário','Edite como seu nome aparece',()=>{closeProfileMenu(backdrop);chooseNickname()}),
   makeAction('🔔','Ativar notificações de vencimento','Receba alertas um dia antes, às 08:00',()=>{closeProfileMenu(backdrop);enableDueNotifications()}),
   makeAction('🧪','Testar notificação neste celular','Exibir um aviso imediato neste dispositivo',()=>{closeProfileMenu(backdrop);testLocalDueNotification()}),
+  makeAction('✉','Fale conosco','Relatar um problema ou enviar uma sugestão',()=>{closeProfileMenu(backdrop);openContactForm()}),
   makeAction('🔒','Alterar senha','Receba um link seguro por e-mail',async()=>{
    closeProfileMenu(backdrop);
    if(!currentUser.email){await showAppDialog('Esta conta não possui um e-mail disponível para recuperação de senha.',{title:'E-mail indisponível'});return}
