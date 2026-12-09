@@ -1902,7 +1902,7 @@ function getDueNotificationGroups(){
 }
 function renderNotificationBell(){
  const badge=$('notificationCount');if(!badge)return;
- const groups=getDueNotificationGroups(),month=today().slice(0,7),paid={};db.payments.filter(p=>monthKey(p.date)===month).forEach(p=>paid[p.clientId]=(paid[p.clientId]||0)+Number(p.amount||0));const isUnpaid=client=>(paid[client.id]||0)<Number(client.price||0);const count=groups.overdue.length+groups.today.filter(isUnpaid).length+groups.tomorrow.filter(isUnpaid).length;
+ const groups=getDueNotificationGroups();const pendingIds=new Set(db.payments.filter(p=>p.status!=='paid'&&(String(p.method||'').toLowerCase().includes('pendente')||String(p.proof||'').toLowerCase().includes('aguardando')||p.status==='pending')).map(p=>p.clientId).filter(Boolean));const alertIds=new Set([...groups.overdue,...groups.today,...groups.tomorrow].filter(c=>!clientPaidThisMonth(c)||groups.overdue.includes(c)).map(c=>c.id));pendingIds.forEach(id=>alertIds.add(id));const count=alertIds.size;
  badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0);
  $('notificationCenterBtn')?.setAttribute('aria-label',count?'Clientes atrasados ou pendentes: '+count:'Nenhum cliente atrasado ou pendente');
 }
