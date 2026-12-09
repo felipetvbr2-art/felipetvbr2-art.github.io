@@ -1961,7 +1961,7 @@ function renderClients(){
   const due=c.dueDate||today(),days=clientDays(c),latestPayment=db.payments.find(p=>p.clientId===c.id);
   const paymentPending=!!latestPayment&&latestPayment.status!=='paid'&&(String(latestPayment.method||'').toLowerCase().includes('pendente')||String(latestPayment.proof||'').toLowerCase().includes('aguardando'));
   const paid=clientPaidThisMonth(c)>=Number(c.price||0);
-  const status=paid?'EM DIA':days<0?'ATRASADO':days===0?'PENDENTE':'EM DIA',cls=paid||days>0?'on-time':days===0?'soon':'late';
+  const status=paid?'EM DIA':paymentPending?'PENDENTE':days<0?'ATRASADO':days===0?'PENDENTE':'EM DIA',cls=paid?'on-time':paymentPending||days===0?'soon':days<0?'late':'on-time';
   return `<article class="client-modern ${cls}">
    <div class="client-modern-head"><div class="client-main"><div class="client-name">${esc(c.name)}</div><div class="client-sub">☎ ${esc(c.phone||'Sem telefone')}</div></div><span class="client-status ${cls}">${status}</span></div>
    <div class="client-details"><div class="client-info-box"><span>PRÓXIMO VENCIMENTO</span><strong>◷ ${dateBR(due)}</strong></div><div class="client-info-box client-price-box"><span>MENSALIDADE</span><strong>${money(c.price)}</strong></div></div>
