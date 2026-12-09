@@ -1936,8 +1936,9 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 let clientFilter='all';
 let clientSortMode='registered';
 function clientDays(c){const due=c.dueDate||today();return Math.ceil((new Date(due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
+function clientHasPendingPayment(c){const payment=db.payments.find(p=>p.clientId===c.id);return !!payment&&payment.status!=='paid'&&(String(payment.method||'').toLowerCase().includes('pendente')||String(payment.proof||'').toLowerCase().includes('aguardando'))}
 function clientPaidThisMonth(c){const month=today().slice(0,7);return db.payments.filter(p=>p.clientId===c.id&&monthKey(p.date)===month&&(p.status==='paid'||(!p.status&&!String(p.method||'').toLowerCase().includes('pendente')&&!String(p.proof||'').toLowerCase().includes('aguardando')))).reduce((sum,p)=>sum+Number(p.amount||0),0)}
-function updateClientFilterCounts(){const counts={all:db.clients.length,active:0,late:0,soon:0};db.clients.forEach(c=>{const d=clientDays(c),paid=clientPaidThisMonth(c)>=Number(c.price||0);if(!paid&&d<0)counts.late++;else if(!paid&&d===0)counts.soon++;else counts.active++});$('filterCountAll').textContent=counts.all;$('filterCountActive').textContent=counts.active;$('filterCountLate').textContent=counts.late;$('filterCountSoon').textContent=counts.soon;document.querySelectorAll('[data-client-filter]').forEach(b=>b.classList.toggle('active',b.dataset.clientFilter===clientFilter))}
+function updateClientFilterCounts(){const counts={all:db.clients.length,active:0,late:0,soon:0};db.clients.forEach(c=>{const d=clientDays(c),paid=clientPaidThisMonth(c)>=Number(c.price||0),pendingPayment=clientHasPendingPayment(c);if(!paid&&(pendingPayment||d===0))counts.soon++;else if(!paid&&d<0)counts.late++;else counts.active++});$('filterCountAll').textContent=counts.all;$('filterCountActive').textContent=counts.active;$('filterCountLate').textContent=counts.late;$('filterCountSoon').textContent=counts.soon;document.querySelectorAll('[data-client-filter]').forEach(b=>b.classList.toggle('active',b.dataset.clientFilter===clientFilter))}
 $('clientFilterToggle').addEventListener('click',()=>$('clientFilterMenu').classList.toggle('hidden'));document.querySelectorAll('[data-client-filter]').forEach(b=>b.addEventListener('click',()=>{clientFilter=b.dataset.clientFilter;$('clientFilterCurrent').textContent=b.textContent.trim().replace(/[0-9]+$/,'').trim();$('clientFilterMenu').classList.add('hidden');renderClients()}));
 $('clientDueSort')?.addEventListener('click',()=>{
  clientSortMode=clientSortMode==='registered'?'farthest':clientSortMode==='farthest'?'nearest':'registered';
@@ -1952,7 +1953,7 @@ function renderClients(){
   const match=(String(c.name||'')+' '+String(c.phone||'')).toLowerCase().includes(term);
   const days=clientDays(c);
   const paid=clientPaidThisMonth(c)>=Number(c.price||0);
-  const overdue=!paid&&days<0,pending=!paid&&days===0;
+  const pending=!paid&&(clientHasPendingPayment(c)||days===0),overdue=!paid&&!pending&&days<0;
   const filterMatch=clientFilter==='all'||(clientFilter==='late'&&overdue)||(clientFilter==='soon'&&pending)||(clientFilter==='active'&&!overdue&&!pending);
   return match&&filterMatch;
  });
@@ -1965,7 +1966,7 @@ function renderClients(){
  const count=$('clientListCount');if(count)count.textContent=arr.length+' '+(arr.length===1?'cliente':'clientes');
  $('clientList').innerHTML=arr.length?arr.map(c=>{
   const due=c.dueDate||today(),days=clientDays(c),latestPayment=db.payments.find(p=>p.clientId===c.id);
-  const paymentPending=!!latestPayment&&latestPayment.status!=='paid'&&(String(latestPayment.method||'').toLowerCase().includes('pendente')||String(latestPayment.proof||'').toLowerCase().includes('aguardando'));
+  const paymentPending=clientHasPendingPayment(c);
   const paid=clientPaidThisMonth(c)>=Number(c.price||0);
   const status=paid?'EM DIA':paymentPending?'PENDENTE':days<0?'ATRASADO':days===0?'PENDENTE':'EM DIA',cls=paid?'on-time':paymentPending||days===0?'soon':days<0?'late':'on-time';
   return `<article class="client-modern ${cls}">
