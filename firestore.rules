@@ -7,6 +7,12 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
+    // O plano ainda não tem validação de assinatura no servidor.
+    // A conta proprietária é identificada pelo e-mail verificado do Firebase Auth.
+    function maxClientsForAccount() {
+      return request.auth.token.email == 'felipetvbr2@gmail.com' ? 200 : 20;
+    }
+
     function validClient(c) {
       return c is map
         && c.keys().hasAll(['id', 'name', 'phone', 'price'])
@@ -82,7 +88,7 @@ service cloud.firestore {
           'clients', 'payments', 'costs', 'updatedAt', 'createdAt'
         ])
         && request.resource.data.clients is list
-        && request.resource.data.clients.size() <= 200
+        && request.resource.data.clients.size() <= maxClientsForAccount()
         && request.resource.data.payments is list
         && request.resource.data.costs is list;
       allow delete: if false;
