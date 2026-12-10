@@ -1749,7 +1749,7 @@ async function enableDueNotifications(){
   await setDoc(profileRef,{fcmToken:token,notificationsEnabled:true,fcmTokenUpdatedAt:serverTimestamp()},{merge:true});
   profileData={...profileData,notificationsEnabled:true};
   if(!foregroundMessagingListener){onMessage(messaging,payload=>{const title=payload.notification?.title||'Gestão Nathan TV';const body=payload.notification?.body||'Você tem clientes com vencimento amanhã.';showAppDialog(body,{title,okText:'Entendi'}).catch(()=>{});});foregroundMessagingListener=true;}
-  await showAppDialog('Notificações ativadas neste dispositivo. Você receberá um aviso às 08:00 do dia anterior ao vencimento, quando houver clientes vencendo.',{title:'Lembretes ativados',okText:'Ótimo!'});
+  await showAppDialog('Notificações ativadas neste dispositivo. Você receberá um aviso às 12:00 do dia anterior ao vencimento, quando houver clientes vencendo.',{title:'Lembretes ativados',okText:'Ótimo!'});
  }catch(error){console.error('Falha ao ativar notificações:',error);await showAppDialog('Não foi possível ativar as notificações. '+String(error?.message||error).slice(0,220),{title:'Falha na ativação'});}
 }
 
@@ -1828,7 +1828,7 @@ function openProfileMenu(){
  actions.append(
   makeAction('📷','Foto ou avatar','Escolha uma imagem para seu perfil',()=>{closeProfileMenu(backdrop);chooseAvatar()}),
   makeAction('✎','Nome de usuário','Edite como seu nome aparece',()=>{closeProfileMenu(backdrop);chooseNickname()}),
-  makeAction('🔔','Ativar notificações de vencimento','Receba alertas um dia antes, às 08:00',()=>{closeProfileMenu(backdrop);enableDueNotifications()}),
+  makeAction('🔔','Ativar notificações de vencimento','Receba alertas um dia antes, às 12:00',()=>{closeProfileMenu(backdrop);enableDueNotifications()}),
   makeAction('🔒','Alterar senha','Receba um link seguro por e-mail',async()=>{
    closeProfileMenu(backdrop);
    if(!currentUser.email){await showAppDialog('Esta conta não possui um e-mail disponível para recuperação de senha.',{title:'E-mail indisponível'});return}
