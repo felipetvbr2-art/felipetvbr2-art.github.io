@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff08a"/><stop offset=".42" stop-color="#f5c52e"/><stop offset="1" stop-color="#b87908"/></linearGradient>
- <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff18b"/><stop offset=".45" stop-color="#ffd02e"/><stop offset="1" stop-color="#bd7b00"/></linearGradient>
+ <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="0" fill="#050505"/>
-<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
- <rect x="30" y="30" width="452" height="452" rx="94" stroke-width="18"/>
- <path d="M168 190l-13-57 57 32 44-76 44 76 57-32-13 57z" stroke-width="17" fill="#171000"/>
- <path d="M171 190h170l-12 35H183z" stroke-width="14" fill="#dca91b"/>
- <circle cx="256" cy="270" r="49" stroke-width="17" fill="#181000"/>
- <circle cx="151" cy="296" r="38" stroke-width="16" fill="#181000"/>
- <circle cx="361" cy="296" r="38" stroke-width="16" fill="#181000"/>
- <path d="M168 413v-28c0-44 39-79 88-79s88 35 88 79v28" stroke-width="23"/>
- <path d="M79 414v-22c0-36 31-65 72-65 18 0 35 6 48 17M433 414v-22c0-36-31-65-72-65-18 0-35 6-48 17" stroke-width="21"/>
+<rect width="512" height="512" fill="#000"/>
+<g fill="none" stroke="url(#g)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" filter="url(#s)">
+ <path d="M115 325v-35c0-53 43-96 96-96h90" />
+ <path d="M305 194a52 52 0 0 1 103 10v36" />
+ <path d="M356 214v-42m-21 21h42" stroke-width="18"/>
+ <circle cx="256" cy="250" r="48" fill="#171000"/>
+ <circle cx="142" cy="292" r="37" fill="#171000"/>
+ <circle cx="370" cy="292" r="37" fill="#171000"/>
+ <path d="M169 414v-29c0-48 39-87 87-87s87 39 87 87v29" />
+ <path d="M57 414v-20c0-45 36-81 81-81 22 0 42 9 57 24M455 414v-20c0-45-36-81-81-81-22 0-42 9-57 24" stroke-width="21"/>
+ <path d="M103 418h306" stroke-width="24"/>
 </g>
 </svg>
