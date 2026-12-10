@@ -102,12 +102,29 @@ service cloud.firestore {
       }
     }
 
+    function principalAfterHasClient(userId, clientData) {
+      let principal = getAfter(
+        /databases/$(database)/documents/usuarios/$(userId)/dados/principal
+      );
+      return principal != null
+        && principal.data.clients is list
+        && (isOwnerAccount() || principal.data.clients.size() <= 20)
+        && principal.data.clients.hasAny([clientData]);
+    }
+
     match /usuarios/{userId}/clientes/{clientId} {
       allow read: if signedInAs(userId);
       allow create, update: if signedInAs(userId)
         && validClient(request.resource.data)
-        && request.resource.data.id == clientId;
-      allow delete: if signedInAs(userId);
+        && request.resource.data.id == clientId
+        && principalAfterHasClient(userId, request.resource.data);
+      allow delete: if signedInAs(userId)
+        && getAfter(
+          /databases/$(database)/documents/usuarios/$(userId)/dados/principal
+        ).data.clients is list
+        && !getAfter(
+          /databases/$(database)/documents/usuarios/$(userId)/dados/principal
+        ).data.clients.hasAny([resource.data]);
     }
 
     match /usuarios/{userId}/perfil/{profileId} {
