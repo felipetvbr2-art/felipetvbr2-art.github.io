@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff18b"/><stop offset=".45" stop-color="#ffd02e"/><stop offset="1" stop-color="#bd7b00"/></linearGradient>
- <filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".28" stop-color="#ffd94b"/><stop offset=".62" stop-color="#f3b900"/><stop offset="1" stop-color="#b87500"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe978"/><stop offset=".5" stop-color="#e9a900"/><stop offset="1" stop-color="#8e5900"/></linearGradient>
 </defs>
 <rect width="512" height="512" fill="#000"/>
-<g fill="none" stroke="url(#g)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" filter="url(#s)">
- <path d="M115 325v-35c0-53 43-96 96-96h90" />
- <path d="M305 194a52 52 0 0 1 103 10v36" />
- <path d="M356 214v-42m-21 21h42" stroke-width="18"/>
- <circle cx="256" cy="250" r="48" fill="#171000"/>
- <circle cx="142" cy="292" r="37" fill="#171000"/>
- <circle cx="370" cy="292" r="37" fill="#171000"/>
- <path d="M169 414v-29c0-48 39-87 87-87s87 39 87 87v29" />
- <path d="M57 414v-20c0-45 36-81 81-81 22 0 42 9 57 24M455 414v-20c0-45-36-81-81-81-22 0-42 9-57 24" stroke-width="21"/>
- <path d="M103 418h306" stroke-width="24"/>
-</g>
+<rect x="48" y="48" width="416" height="416" rx="92" fill="#030303" stroke="url(#edge)" stroke-width="12"/>
+<!-- Crown -->
+<path d="M145 206 L126 126 Q124 115 136 122 L207 164 L249 91 Q256 79 263 91 L305 164 L376 122 Q388 115 386 126 L367 206 Z" fill="url(#gold)" stroke="#ffe36a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M151 213 H361 L350 245 Q256 262 162 245 Z" fill="url(#gold)" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/>
+<!-- Three users, back row -->
+<circle cx="158" cy="300" r="34" fill="#050505" stroke="url(#gold)" stroke-width="15"/>
+<circle cx="354" cy="300" r="34" fill="#050505" stroke="url(#gold)" stroke-width="15"/>
+<path d="M91 410 V393 Q91 344 139 337 Q158 334 177 342" fill="none" stroke="url(#gold)" stroke-width="19" stroke-linecap="round"/>
+<path d="M421 410 V393 Q421 344 373 337 Q354 334 335 342" fill="none" stroke="url(#gold)" stroke-width="19" stroke-linecap="round"/>
+<!-- Center user -->
+<circle cx="256" cy="292" r="43" fill="#050505" stroke="url(#gold)" stroke-width="17"/>
+<path d="M178 418 V399 Q178 337 256 337 Q334 337 334 399 V418" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
 </svg>
