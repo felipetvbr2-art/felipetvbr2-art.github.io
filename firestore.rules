@@ -1,0 +1,130 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validClient(c) {
+      return c is map
+        && c.keys().hasAll(['id', 'name', 'phone', 'price'])
+        && c.keys().hasOnly([
+          'id', 'name', 'phone', 'price', 'dueDate', 'notes', 'lastRenewal'
+        ])
+        && c.id is string && c.id.size() > 0 && c.id.size() <= 128
+        && c.name is string && c.name.size() > 0 && c.name.size() <= 120
+        && c.phone is string && c.phone.size() <= 30
+        && c.price is number && c.price > 0
+        && (!c.keys().hasAny(['dueDate'])
+          || (c.dueDate is string && c.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+        && (!c.keys().hasAny(['notes'])
+          || (c.notes is string && c.notes.size() <= 2000))
+        && (!c.keys().hasAny(['lastRenewal'])
+          || (c.lastRenewal is string && c.lastRenewal.size() <= 10));
+    }
+
+    function validFinancialRecord(collectionName, recordId) {
+      return request.resource.data.keys().hasAll(['id', 'amount', 'date'])
+        && request.resource.data.id == recordId
+        && request.resource.data.id is string
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 0
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (
+          (collectionName == 'pagamentos'
+            && request.resource.data.keys().hasOnly([
+              'id', 'amount', 'date', 'paidAt', 'status', 'method',
+              'clientId', 'clientName', 'desc', 'vendor', 'kind', 'proof',
+              'ref', 'proofFileId', 'proofFileName', 'proofMimeType'
+            ]))
+          ||
+          (collectionName == 'custos'
+            && request.resource.data.keys().hasOnly([
+              'id', 'amount', 'date', 'desc', 'vendor', 'kind',
+              'clientId', 'quantity'
+            ])
+            && (!request.resource.data.keys().hasAny(['quantity'])
+              || (request.resource.data.quantity is int
+                && request.resource.data.quantity >= -100000
+                && request.resource.data.quantity <= 100000)))
+        );
+    }
+
+    function validProfileFields(data) {
+      return data.keys().hasOnly([
+        'nickname', 'avatar', 'pixKey', 'pixKeyType',
+        'fcmToken', 'notificationsEnabled', 'fcmTokenUpdatedAt'
+      ])
+      && (!data.keys().hasAny(['nickname'])
+        || (data.nickname is string && data.nickname.size() <= 24))
+      && (!data.keys().hasAny(['avatar'])
+        || (data.avatar is string && data.avatar.size() <= 200000))
+      && (!data.keys().hasAny(['pixKey'])
+        || (data.pixKey is string && data.pixKey.size() <= 256))
+      && (!data.keys().hasAny(['pixKeyType'])
+        || (data.pixKeyType is string && data.pixKeyType.size() <= 20))
+      && (!data.keys().hasAny(['fcmToken'])
+        || (data.fcmToken is string && data.fcmToken.size() <= 4096))
+      && (!data.keys().hasAny(['notificationsEnabled'])
+        || data.notificationsEnabled is bool)
+      && (!data.keys().hasAny(['fcmTokenUpdatedAt'])
+        || data.fcmTokenUpdatedAt is timestamp);
+    }
+
+    match /usuarios/{userId}/dados/principal {
+      allow read: if signedInAs(userId);
+      allow create, update: if signedInAs(userId)
+        && request.resource.data.keys().hasAll(['clients', 'payments', 'costs'])
+        && request.resource.data.keys().hasOnly([
+          'clients', 'payments', 'costs', 'updatedAt', 'createdAt'
+        ])
+        && request.resource.data.clients is list
+        && request.resource.data.clients.size() <= 200
+        && request.resource.data.payments is list
+        && request.resource.data.costs is list;
+      allow delete: if false;
+
+      match /{collectionName}/{recordId} {
+        allow read: if signedInAs(userId)
+          && collectionName in ['pagamentos', 'custos'];
+        allow create, update: if signedInAs(userId)
+          && validFinancialRecord(collectionName, recordId);
+        allow delete: if signedInAs(userId)
+          && collectionName in ['pagamentos', 'custos'];
+      }
+    }
+
+    match /usuarios/{userId}/clientes/{clientId} {
+      allow read: if signedInAs(userId);
+      allow create, update: if signedInAs(userId)
+        && validClient(request.resource.data)
+        && request.resource.data.id == clientId;
+      allow delete: if signedInAs(userId);
+    }
+
+    match /usuarios/{userId}/perfil/{profileId} {
+      allow read: if signedInAs(userId);
+      allow create: if signedInAs(userId)
+        && validProfileFields(request.resource.data);
+      allow update: if signedInAs(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'nickname', 'avatar', 'pixKey', 'pixKeyType',
+          'fcmToken', 'notificationsEnabled', 'fcmTokenUpdatedAt'
+        ])
+        && validProfileFields(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if signedInAs(adminId);
+      allow list, create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
