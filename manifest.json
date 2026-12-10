@@ -10,10 +10,16 @@
   "theme_color": "#080808",
   "icons": [
     {
-      "src": "icons/app-icon-full.svg?v=1",
+      "src": "icons/app-icon-full.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-icon-full.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "display_override": [
