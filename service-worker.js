@@ -1,10 +1,11 @@
-const CACHE_NAME = "gestao-clientes-v149";
+const CACHE_NAME = "gestao-clientes-v150";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/app-icon-192.png"
+  "./icons/app-icon-192.png",
+  "./icons/app-icon-full.svg"
 ];
 
 importScripts("https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js");
