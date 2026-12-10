@@ -10,13 +10,13 @@
   "theme_color": "#080808",
   "icons": [
     {
-      "src": "icons/app-icon-full.svg?v=3",
+      "src": "icons/app-icon-full.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/app-icon-full.svg?v=3",
+      "src": "icons/app-icon-full.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
