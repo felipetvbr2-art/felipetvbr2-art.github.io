@@ -31,7 +31,7 @@ function monthOf(dateString) {
 
 exports.sendDueDateReminders = onSchedule(
   {
-    schedule: "0 12 * * *",
+    schedule: "25 16 * * *",
     timeZone: TIME_ZONE,
     region: "southamerica-east1",
     memory: "256MiB",
