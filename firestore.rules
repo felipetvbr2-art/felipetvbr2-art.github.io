@@ -7,9 +7,11 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
-    // A conta proprietária é identificada pelo e-mail verificado do Firebase Auth.
+    // A conta proprietária exige autenticação e e-mail confirmado pelo Firebase Auth.
     function isOwnerAccount() {
-      return request.auth.token.email == 'felipetvbr2@gmail.com';
+      return request.auth != null
+        && request.auth.token.email == 'felipetvbr2@gmail.com'
+        && request.auth.token.email_verified == true;
     }
 
     function validClient(c) {
