@@ -2153,7 +2153,39 @@ $('clientForm').onsubmit=async e=>{e.preventDefault();const id=$('clientId').val
 $('importContactBtn')?.addEventListener('click',async()=>{try{if(!('contacts' in navigator)||!navigator.contacts.select){alert('A importação de contatos não é compatível com este navegador. Você pode digitar o WhatsApp manualmente.');return}const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(contacts&&contacts.length){const c=contacts[0];if(c.name&&c.name[0])$('cName').value=c.name[0];if(c.tel&&c.tel[0])$('cPhone').value=c.tel[0]}}catch(e){if(e.name!=='AbortError')alert('Não foi possível importar o contato. Digite os dados manualmente.')}});$('clearClient').onclick=closeClientForm;
 window.editClient=id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;originalClientDueDate=c.dueDate||'';$('clientId').value=c.id;$('cName').value=c.name;$('cPhone').value=c.phone||'';$('cAmountCharged').value=Number(c.price||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});$('cPackageCost').value='0,00';$('cDueDate').value=c.dueDate||today();$('cNotes').value=c.notes||'';document.querySelector('[data-tab="clientes"]').click();openClientForm('Editar cliente')};
 window.toggleMenu=id=>{document.querySelectorAll('.menu').forEach(m=>{if(m.id!=='menu-'+id)m.classList.add('hidden')});$('menu-'+id)?.classList.toggle('hidden')};
-window.renewClient=async id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;const base=c.dueDate&&c.dueDate>=today()?c.dueDate:today();const next=addMonth(base);if(!await showAppDialog(`Renovar ${c.name} por 1 mês?\nNovo vencimento: ${dateBR(next)}\nValor: ${money(c.price)}\nCusto de renovação: R$ 6,00`,{confirm:true,okText:'Continuar'}))return;const paymentReceived=await showAppDialog('O cliente já fez o pagamento de '+money(c.price)+' desta renovação?',{title:'Pagamento da renovação',confirm:true,okText:'Sim, já pagou',cancelText:'Não, pendente'});const oldDue=c.dueDate,oldRenewal=c.lastRenewal,oldCosts=db.costs.slice(),oldPayments=db.payments.slice();c.dueDate=next;c.lastRenewal=today();db.costs.unshift({id:uid(),amount:6,date:today(),desc:`Renovação de 1 mês — ${c.name}`,vendor:'Renovação automática',kind:'renewal',clientId:c.id});db.payments.unshift({id:uid(),clientId:c.id,clientName:c.name,amount:Number(c.price||0),date:today(),method:paymentReceived?'Pago na renovação':'Pendente de confirmação',status:paymentReceived?'paid':'pending',...(paymentReceived?{paidAt:today()}:{}),ref:'Renovação mensal',proof:paymentReceived?'Pagamento confirmado na renovação':'Aguardando comprovante'});try{await persist();renderAll();await showAppDialog(`Renovação concluída!\nNovo vencimento: ${dateBR(next)}.\n${paymentReceived?'Pagamento marcado como recebido.':'Pagamento marcado como pendente.'}`,{title:'Renovação concluída',okText:'Entendi'})}catch(e){c.dueDate=oldDue;c.lastRenewal=oldRenewal;db.costs=oldCosts;db.payments=oldPayments;renderAll();await showAppDialog('Não foi possível salvar a renovação. Confira a conexão.',{title:'Não foi possível concluir'})}};
+async function persistRenewalOnly(client,payment,cost){
+  if(!currentUser||!cloudRef)throw new Error('Faça login para salvar a renovação.');
+  if(!client||typeof client.id!=='string'||!payment?.id||!cost?.id)throw new Error('Dados da renovação inválidos.');
+  const clientRef=doc(store,'usuarios',currentUser.uid,'clientes',client.id);
+  const paymentsRef=collection(store,'usuarios',currentUser.uid,'dados','principal','pagamentos');
+  const costsRef=collection(store,'usuarios',currentUser.uid,'dados','principal','custos');
+  const principalSnapshot=await getDoc(cloudRef);
+  if(!principalSnapshot.exists())throw new Error('Documento principal não encontrado. Nenhuma alteração foi enviada.');
+  const previous=principalSnapshot.data()||{};
+  const principalData={
+    clients:db.clients,
+    payments:db.payments,
+    costs:db.costs,
+    createdAt:previous.createdAt||serverTimestamp(),
+    updatedAt:serverTimestamp()
+  };
+  const batch=writeBatch(store);
+  batch.set(cloudRef,principalData);
+  batch.set(clientRef,client);
+  batch.set(doc(paymentsRef,payment.id),payment);
+  batch.set(doc(costsRef,cost.id),cost);
+  setStatus('Salvando renovação e lançamentos financeiros...');
+  await batch.commit();
+  const [savedClient,savedPayment,savedCost]=await Promise.all([
+    getDoc(clientRef),getDoc(doc(paymentsRef,payment.id)),getDoc(doc(costsRef,cost.id))
+  ]);
+  if(!savedClient.exists()||savedClient.data().dueDate!==client.dueDate||
+     !savedPayment.exists()||!savedCost.exists()){
+    throw new Error('A conferência da renovação não encontrou todos os dados salvos.');
+  }
+  setStatus('Renovação, pagamento e custo salvos e conferidos.');
+}
+window.renewClient=async id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;const base=c.dueDate&&c.dueDate>=today()?c.dueDate:today();const next=addMonth(base);if(!await showAppDialog(`Renovar ${c.name} por 1 mês?\nNovo vencimento: ${dateBR(next)}\nValor: ${money(c.price)}\nCusto de renovação: R$ 6,00`,{confirm:true,okText:'Continuar'}))return;const paymentReceived=await showAppDialog('O cliente já fez o pagamento de '+money(c.price)+' desta renovação?',{title:'Pagamento da renovação',confirm:true,okText:'Sim, já pagou',cancelText:'Não, pendente'});const oldDue=c.dueDate,oldRenewal=c.lastRenewal,oldCosts=db.costs.slice(),oldPayments=db.payments.slice();c.dueDate=next;c.lastRenewal=today();const renewalCost={id:uid(),amount:6,date:today(),desc:`Renovação de 1 mês — ${c.name}`,vendor:'Renovação automática',kind:'renewal',clientId:c.id};const renewalPayment={id:uid(),clientId:c.id,clientName:c.name,amount:Number(c.price||0),date:today(),method:paymentReceived?'Pago na renovação':'Pendente de confirmação',status:paymentReceived?'paid':'pending',...(paymentReceived?{paidAt:today()}:{}),ref:'Renovação mensal',proof:paymentReceived?'Pagamento confirmado na renovação':'Aguardando comprovante'};db.costs.unshift(renewalCost);db.payments.unshift(renewalPayment);try{await persistRenewalOnly(c,renewalPayment,renewalCost);renderAll();await showAppDialog(`Renovação concluída!\nNovo vencimento: ${dateBR(next)}.\n${paymentReceived?'Pagamento marcado como recebido.':'Pagamento marcado como pendente.'}`,{title:'Renovação concluída',okText:'Entendi'})}catch(e){c.dueDate=oldDue;c.lastRenewal=oldRenewal;db.costs=oldCosts;db.payments=oldPayments;renderAll();await showAppDialog('Não foi possível salvar a renovação. Confira a conexão.',{title:'Não foi possível concluir'})}};
 window.deleteClient=async id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;if(!await showAppDialog('Deseja excluir '+c.name+'? Os pagamentos já registrados serão mantidos no histórico.',{title:'Excluir cliente',confirm:true,okText:'Excluir',cancelText:'Cancelar'}))return;const oldClients=db.clients.slice();db.clients=db.clients.filter(x=>x.id!==id);try{await persist();renderAll();await showAppDialog('Cliente excluído com sucesso.',{title:'Cliente excluído',okText:'Entendi'})}catch(e){db.clients=oldClients;renderAll();await showAppDialog('Não foi possível excluir o cliente. Tente novamente.',{title:'Falha ao excluir'})}};
 let activeWhatsAppClientId=null;
 function buildWhatsAppMessage(c){const due=dateBR(c.dueDate||'');const key=(profileData.pixKey||'').trim();return 'Olá, '+c.name+'! Tudo bem? Estou passando para lembrar do pagamento da sua mensalidade de '+money(c.price)+'. Vencimento: '+due+'.'+(key?'\n\nChave Pix para pagamento: '+key:'\n\nChave Pix do vendedor ainda não cadastrada. Entre em contato para solicitar os dados de pagamento.')+'\n\nApós realizar o Pix, por favor envie o comprovante por aqui. Obrigado!'}
